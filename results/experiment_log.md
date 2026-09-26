@@ -5281,3 +5281,28 @@ Revision-instruction §27 bootstrap (LineageBench test, 50 pkgs, 10k): random �
 42/50 (fn +0.0074) → SIGNIFICANT; also callgraph − none +0.0345 [+0.0250, +0.0442] 43/50; address − none +0.0315 [+0.0224,
 +0.0407] 43/50; address − random +0.0109 [+0.0024, +0.0194]; callgraph − random +0.0139 [+0.0049, +0.0227]. Hierarchy
 target-only < generic same-binary < structurally related holds on both corpora at package level.
+B1–B4 TRAINED (2026-09-26 ~21:00 ET). FULL validation (10,617 rows; val resolution ±0.006): B0 flat callers+callees 0.2152
+(FT 0.1609, NCT 0.6928) | B1 role markers 0.2207 (0.1669 / 0.6935) | B2 balanced 20+20 0.2239 (0.1711 / 0.6878) | B3 signatures
+0.2243 (0.1697 / 0.7042) | B4 typed signatures 0.2153 (0.1614 / 0.6892) | reference address 0.2180 (0.1661 / 0.6744).
+Pre-declared rule: B2 and B3 tie on val (+0.009 over B0, above the noise band; Δ 0.0004 between them) → tie broken by
+non-empty-context rate: B3 8.6% empty vs B2 26.7% → PROVISIONAL SELECTION = B3 (per-neighbour semantic signatures); B1
++0.006 borderline; B4 = B0. Scoring jobs 1343981/83/85/87 running (val+test); test confirmed once.
+B1–B4 TEST (2026-09-26 ~23:15 ET; 268,136 fns, 50 pkgs; results/ctx_layout/cg_variants_analysis.json):
+  | head | val | test fn | test pkg | EM | FT | NCT | seen | novel | non-empty ctx |
+  | none                    | 0.200  | 0.1852 | 0.3684 | 5.4% |        |        |        |        | –     |
+  | address                 | 0.2180 | 0.2125 | 0.4000 | 5.9% | 0.1444 | 0.5530 | 0.6659 | 0.1478 | 93.9% |
+  | B0 flat callers+callees | 0.2152 | 0.2138 | 0.4030 | 6.1% | 0.1451 | 0.5578 | 0.6795 | 0.1474 | 73.3% |
+  | B1 role markers         | 0.2207 | 0.2126 | 0.4038 | 6.0% | 0.1440 | 0.5558 | 0.6777 | 0.1462 | 78.7% |
+  | B2 balanced 20+20       | 0.2239 | 0.2186 | 0.4027 | 6.0% | 0.1513 | 0.5556 | 0.6773 | 0.1532 | 78.7% |
+  | B3 signatures           | 0.2243 | 0.2138 | 0.4027 | 6.1% | 0.1459 | 0.5537 | 0.6782 | 0.1476 | 93.2% |
+  | B4 typed signatures     | 0.2153 | 0.2105 | 0.3986 | 6.1% | 0.1418 | 0.5543 | 0.6774 | 0.1439 | 93.2% |
+Package-level paired bootstrap (50 pkgs) vs B0: B3 −0.000 [−0.006, +0.007] 21/50; B2 −0.000 [−0.005, +0.004] 19/50; B1 +0.001
+[−0.004, +0.006] 22/50; B4 −0.004 [−0.010, +0.002] 19/50. Binary-cluster fn bootstrap vs B0: B3 +0.000 [−0.002, +0.002];
+B2 +0.005 [+0.003, +0.007]; B1 −0.001 [−0.002, −0.001]; B4 −0.003 [−0.005, −0.002]. B3 − address pkg +0.003 [−0.007, +0.012];
+B3 − none +0.034 [+0.025, +0.044]. Strata (fn): B0-empty-digest functions (71,500): none 0.147 | address 0.174 | B0 0.151 |
+B3 0.152 | B2 0.150 → the signature tokens fill the digest but add no accuracy; with B0 non-empty digests (196,636): B0 0.237,
+B2 0.243, B3 0.236, address 0.226. "both" relation stratum: B2 0.206 vs B0 0.197.
+VERDICT vs plan §16: no variant improves B0 reliably at package level (all CIs include 0); B2 gives +0.005 fn (significant,
+binary-cluster) concentrated on functions with both callers and callees; B3's coverage gain (73%→93%) yields no F1 gain; the
+provisional val selection (B3) does not transfer. Plan §16 → retain the existing caller/callee construction; no Punstrip
+confirmation or full rerun warranted on this evidence. Recorded as a negative result (representation refinements ≤ +0.005 fn).
