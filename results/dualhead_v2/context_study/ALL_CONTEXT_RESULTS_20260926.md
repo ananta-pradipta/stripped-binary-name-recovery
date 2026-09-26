@@ -312,3 +312,31 @@ Provenance: 1342155 build → 1342156 [su, du] inference arms → 1342157 analys
 Matched heads: 1342605 build → trains sfo 1342607, dff 1342609, addrm 1342611, nonem 1342613 → predicts 1342608/10/12/14 → 1342615 analysis.
 Scripts: scripts/ctx_checks/{provenance_build,provenance_analyze,provenance_extra,samefile_build,samefile_analyze,tu_locality}.py.
 Wulver: dh2/results/ctx_layout/*.json; dh2/results/a4_ctx_{su,du,sfo,dff,addrm,nonem}_dm/; dh2/results/a4_codet5p220m_ctx{sfo,dff,addrm,nonem}_dm_v1/.
+
+---
+
+# PART C — Caller/callee representation variants (refinement plan, 2026-09-26; LineageBench, same recipe as B0)
+
+| head | val F1 | test F1 (fn) | test F1 (pkg) | EM | FT | RHT | seen | novel | non-empty context (test) |
+|---|---|---|---|---|---|---|---|---|---|
+| none | 0.200 | 0.1852 | 0.3684 | 5.44% | | | | | – |
+| address ±10 | 0.2180 | 0.2125 | 0.4000 | 5.91% | 0.1444 | 0.5530 | 0.6659 | 0.1478 | 93.9% |
+| B0 flat callers+callees | 0.2152 | 0.2138 | 0.4030 | 6.13% | 0.1451 | 0.5578 | 0.6795 | 0.1474 | 73.3% |
+| B1 role markers (callees:/callers:/both:) | 0.2207 | 0.2126 | 0.4038 | 6.04% | 0.1440 | 0.5558 | 0.6777 | 0.1462 | 78.7% |
+| B2 balanced quotas (20 callees + 20 callers, no fill) | 0.2239 | 0.2186 | 0.4027 | 5.99% | 0.1513 | 0.5556 | 0.6773 | 0.1532 | 78.7% |
+| B3 per-neighbour semantic signatures (IDF-ranked) | 0.2243 | 0.2138 | 0.4027 | 6.07% | 0.1459 | 0.5537 | 0.6782 | 0.1476 | 93.2% |
+| B4 typed signatures (api:/str:/code:) | 0.2153 | 0.2105 | 0.3986 | 6.08% | 0.1418 | 0.5543 | 0.6774 | 0.1439 | 93.2% |
+
+Package-level paired bootstrap (50 packages, 10,000): B3−B0 −0.0002 [−0.0058, +0.0068] 21/50; B2−B0 −0.0003 [−0.0046, +0.0044] 19/50;
+B1−B0 +0.0008 [−0.0037, +0.0055] 22/50; B4−B0 −0.0044 [−0.0100, +0.0015] 19/50; B3−address +0.0027 [−0.0066, +0.0118] 28/50;
+B3−none +0.0343 [+0.0246, +0.0438] 44/50; B0−address +0.0030 [−0.0050, +0.0111] 27/50.
+Binary-cluster function-level bootstrap (610 binaries, 5,000): B3−B0 +0.0000 [−0.0016, +0.0015]; B2−B0 +0.0048 [+0.0029, +0.0065];
+B1−B0 −0.0012 [−0.0020, −0.0005]; B4−B0 −0.0033 [−0.0048, −0.0020]; B3−address +0.0014 [−0.0008, +0.0036].
+Strata (function F1; none / address / B0 / B1 / B2 / B3 / B4): no relation (23,034) 0.299 / 0.335 / 0.304 / 0.303 / 0.304 / 0.301 / 0.307;
+callers only (50,206) 0.182 / 0.214 / 0.213 / 0.208 / 0.213 / 0.212 / 0.209; callees only (35,838) 0.205 / 0.230 / 0.230 / 0.225 / 0.228 / 0.235 / 0.231;
+both (159,058) 0.165 / 0.190 / 0.197 / 0.198 / 0.206 / 0.197 / 0.193. B0-empty-digest functions (71,500): 0.147 / 0.174 / 0.151 / 0.150 / 0.150 / 0.152 / 0.153;
+B0-non-empty (196,636): 0.199 / 0.226 / 0.237 / 0.236 / 0.243 / 0.236 / 0.232.
+Digest statistics (test): B1 mean 15.9 tokens; B2 12.2; B3 27.5; B4 16.8; relation mix neither 8.6% / caller-only 18.7% / callee-only 13.4% / both 59.3%.
+B0 stratified error analysis (b0_strata.json): see Part B §18 companion and results/experiment_log.md 2026-09-26.
+Validation resolution: binary-cluster half-width ±0.005–0.007 fn F1 on the 104-binary validation tier (test ±0.002).
+Jobs: build 1343979 (+ b0_strata), trains 1343980/82/84/86, predicts 1343981/83/85/87; analysis scripts/ctx_checks/cg_variants_analyze.py.
