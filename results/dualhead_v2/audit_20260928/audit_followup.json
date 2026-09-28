@@ -1,0 +1,236 @@
+{
+ "lb_name_in_body": {
+  "n_test_with_input": 268136,
+  "absent": {
+   "n": 259442,
+   "share": 0.9676,
+   "A_f1": 0.1965,
+   "R_f1": 0.136,
+   "A_em": 0.0457,
+   "regime_FT_share": 0.8376
+  },
+  "substring_only": {
+   "n": 432,
+   "share": 0.0016,
+   "A_f1": 0.8834,
+   "R_f1": 0.7796,
+   "A_em": 0.6736,
+   "regime_FT_share": 0.1319
+  },
+  "string_literal": {
+   "n": 7661,
+   "share": 0.0286,
+   "A_f1": 0.7268,
+   "R_f1": 0.179,
+   "A_em": 0.477,
+   "regime_FT_share": 0.7276
+  },
+  "name_shorter_than_4": {
+   "n": 599,
+   "share": 0.0022,
+   "A_f1": 0.0888,
+   "R_f1": 0.1068,
+   "A_em": 0.0801,
+   "regime_FT_share": 0.8731
+  },
+  "identifier_call": {
+   "n": 1,
+   "share": 0.0,
+   "A_f1": 0.0,
+   "R_f1": 0.0,
+   "A_em": 0.0,
+   "regime_FT_share": 1.0
+  },
+  "whole_token": {
+   "n": 1,
+   "share": 0.0,
+   "A_f1": 0.0,
+   "R_f1": 0.0,
+   "A_em": 0.0,
+   "regime_FT_share": 1.0
+  },
+  "examples": {
+   "substring_only": [
+    [
+     "ngx_http_prometheus",
+     "   else {     *(long *)(*(long *)(*(long *)(param_1 + 0x38) + 0x10) + ngx_http_prometheus_module * 8) = lVar1;     *(code **)(*(l"
+    ],
+    [
+     "ngx_http_upstream",
+     "(*(long *)param_1[1] + 0x18);   local_dc = local_dc | 0xc;   lVar18 = ngx_http_upstream_add(param_1,local_128,0x1ff);   lVar14 "
+    ],
+    [
+     "ngx_http_range_body_filter",
+     "o LAB_0046253e;   }   plVar3 = *(long **)(*(long *)(param_1 + 0x10) + ngx_http_range_body_filter_module * 8);   if (plVar3 == (long *)0x"
+    ]
+   ],
+   "string_literal": [
+    [
+     "ngx_ssl_password_callback",
+     "core(2,*(undefined8 *)(ngx_cycle + 0x10),0,                          \"ngx_ssl_password_callback() is called for encryption\");     }   }"
+    ],
+    [
+     "ngx_ssl_password_callback",
+     "core(2,*(undefined8 *)(ngx_cycle + 0x10),0,                          \"ngx_ssl_password_callback() is called for encryption\");     }   }"
+    ],
+    [
+     "usage",
+     "void [MASK](void)  {   fprintf(stderr,\"usage: %s %s\\n\",DAT_0063e7d0,\"[-adlsVv] [-h h"
+    ]
+   ],
+   "identifier_call": [
+    [
+     "operator<<",
+     "    local_18 = (string *)FUN_00404da6(&local_20);       poVar3 = std::operator<<(param_1,\"/\");       std::operator<<(poV"
+    ]
+   ],
+   "whole_token": [
+    [
+     "byte",
+     "void [MASK](long *param_1)  {   byte bVar1;   byte *pbVar2;   byte *pbVar3;      putc(0x20,stdout);   pbVa"
+    ]
+   ]
+  }
+ },
+ "router_regressor_seeds": {
+  "runs": [
+   {
+    "seed": 42,
+    "system_fn": 0.2355,
+    "system_pkg": 0.4704,
+    "route_R": 0.1339,
+    "F1@5": 0.9305,
+    "F1@10": 0.9,
+    "F1@20": 0.7202,
+    "ECE": 0.0323
+   },
+   {
+    "seed": 43,
+    "system_fn": 0.2362,
+    "system_pkg": 0.4698,
+    "route_R": 0.1132,
+    "F1@5": 0.9503,
+    "F1@10": 0.9008,
+    "F1@20": 0.7272,
+    "ECE": 0.0255
+   },
+   {
+    "seed": 44,
+    "system_fn": 0.2359,
+    "system_pkg": 0.4706,
+    "route_R": 0.1337,
+    "F1@5": 0.947,
+    "F1@10": 0.9021,
+    "F1@20": 0.7226,
+    "ECE": 0.0302
+   },
+   {
+    "seed": 45,
+    "system_fn": 0.236,
+    "system_pkg": 0.4703,
+    "route_R": 0.1158,
+    "F1@5": 0.9473,
+    "F1@10": 0.8987,
+    "F1@20": 0.7282,
+    "ECE": 0.0318
+   },
+   {
+    "seed": 46,
+    "system_fn": 0.2365,
+    "system_pkg": 0.4717,
+    "route_R": 0.1181,
+    "F1@5": 0.9366,
+    "F1@10": 0.9007,
+    "F1@20": 0.7231,
+    "ECE": 0.0268
+   }
+  ],
+  "system_fn": {
+   "mean": 0.236,
+   "min": 0.2355,
+   "max": 0.2365
+  },
+  "system_pkg": {
+   "mean": 0.4706,
+   "min": 0.4698,
+   "max": 0.4717
+  },
+  "F1@5": {
+   "mean": 0.9423,
+   "min": 0.9305,
+   "max": 0.9503
+  },
+  "F1@10": {
+   "mean": 0.9005,
+   "min": 0.8987,
+   "max": 0.9021
+  },
+  "F1@20": {
+   "mean": 0.7243,
+   "min": 0.7202,
+   "max": 0.7282
+  },
+  "ECE": {
+   "mean": 0.0293,
+   "min": 0.0255,
+   "max": 0.0323
+  }
+ },
+ "baselines_common_keys": {
+  "n_common": 268136,
+  "symgen_rows": 268136,
+  "blens_rows": 268178,
+  "SymGen-34B": {
+   "n": 268136,
+   "f1_fn": 0.1445,
+   "f1_pkg": 0.194,
+   "em": 0.029,
+   "em_raw_string_equality": 0.0286,
+   "FT_fn": 0.1182,
+   "FT_pkg": 0.1417,
+   "NCT_fn": 0.2757,
+   "NCT_pkg": 0.2553
+  },
+  "G (ours)": {
+   "n": 268136,
+   "f1_fn": 0.2125,
+   "f1_pkg": 0.4,
+   "em": 0.0591,
+   "em_raw_string_equality": 0.0589,
+   "FT_fn": 0.1444,
+   "FT_pkg": 0.1665,
+   "NCT_fn": 0.553,
+   "NCT_pkg": 0.6741
+  },
+  "R (ours)": {
+   "n": 268136,
+   "f1_fn": 0.1382,
+   "f1_pkg": 0.4194,
+   "em": 0.1023,
+   "em_raw_string_equality": 0.1019,
+   "FT_fn": 0.0373,
+   "FT_pkg": 0.075,
+   "NCT_fn": 0.6432,
+   "NCT_pkg": 0.8237
+  },
+  "BLens": {
+   "n": 268136,
+   "f1_fn": 0.0601,
+   "f1_pkg": 0.1752,
+   "em": 0.0137,
+   "em_raw_string_equality": 0.0129,
+   "FT_fn": 0.0143,
+   "FT_pkg": 0.0239,
+   "NCT_fn": 0.2892,
+   "NCT_pkg": 0.3529
+  },
+  "BLens_empty_output_share": 0.4604
+ },
+ "seen_name_em": {
+  "n_seen": 33648,
+  "SymGen_em": 0.0688,
+  "R_em": 0.8149,
+  "G_em": 0.3908,
+  "SymGen_em_on_R_hits": 0.071
+ }
+}

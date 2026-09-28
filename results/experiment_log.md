@@ -5306,3 +5306,14 @@ VERDICT vs plan §16: no variant improves B0 reliably at package level (all CIs 
 binary-cluster) concentrated on functions with both callers and callees; B3's coverage gain (73%→93%) yields no F1 gain; the
 provisional val selection (B3) does not transfer. Plan §16 → retain the existing caller/callee construction; no Punstrip
 confirmation or full rerun warranted on this evidence. Recorded as a negative result (representation refinements ≤ +0.005 fn).
+
+## 2026-09-28 — Pre-writing audit of all paper numbers (jobs 1350802, 1350831; user request)
+Independent scorer + val-only router/regressor refit + kNN top-1 recomputation + split/ELF/dedup/name-in-input checks. Report:
+results/dualhead_v2/audit_20260928/AUDIT_REPORT.md (raw JSON alongside). PASS: tier disjointness (0 pkg/bin overlap, 27 FT/23 RHT),
+0 .symtab / 0 dynsym hits on 60 sampled binaries, kNN index = train tier only (top-1 reproduced 99.5%), G 0.2125/0.4000, R 0.1382/0.4194,
+oracle 0.2551/0.5051, routed 0.2355–0.2365 over 5 seeds, seen-EM SymGen 6.9% vs R 81.5%, callgraph 0.2138/0.4030, Punstrip tiers clean.
+FIX: Table 7 none row 0.185/0.368 (was 0.184/0.360); binary counts 997/611 are pre-dedup (956/610 scored); baselines on common
+268,136 keys SymGen 0.1445/0.194/2.9% (FT pkg 0.142, RHT pkg 0.255), BLens 0.060/0.175/1.4%; selective F1@5% 0.93–0.95 (mean 0.94),
+ECE 0.026–0.032; retrieval embeddings come from modctx_v1 (raw targets) while gen head is modctx_dm_v1 → "single model" wording.
+DISCLOSE: 3.1% of LB test fns contain own name in body (2.9% string literals) → gen F1 0.73 there, 25% of its EMs; Punstrip 9.9%
+(7.1% string literals), 33.7% of Punstrip test names occur in its train split.
