@@ -4,7 +4,7 @@ For every test-tier binary: the Ghidra function keys in address order, each key'
 its direct callee keys (resolved through ghidra_name addresses), the protocol test rows (scored
 functions) and the label file's debug_elf path / elf_type. Output is small and is consumed by
 tu_locality.py wherever the debug ELFs live (local machine for data/raw + cross_project, the HPC cluster for
-clang_train / ftdomains / raw_wulver)."""
+clang_train / ftdomains / raw_hpc)."""
 import json, os, re, sys
 from collections import defaultdict
 WS = '/path/to/workspace/dh2'

@@ -91,7 +91,7 @@ Share of the source set that lies in the same source file as the target function
 | Punstrip / Debian (218 of 451 binaries with usable dbgsym; 6,280 rows; 96 packages) | 0.685 | 0.587 | 0.489 | 0.635 | 0.946 | 0.442 (1.55) | 0.338 | 0.096 |
 
 LineageBench ±10 same-file share by build (rows; ±10 same / majority / callers+callees same): GCC O0 (29,002) 0.702 / 0.780 / 0.520; GCC O1 (16,803) 0.627 / 0.687 / 0.468; GCC O2 (24,188) 0.622 / 0.684 / 0.401; GCC O3 (23,203) 0.628 / 0.683 / 0.308; Clang O0 (1,434) 0.484 / 0.395 / 0.622; Clang O1 (4,037) 0.541 / 0.598 / 0.673; Clang O2 (772) 0.434 / 0.316 / 0.512; Clang O3 (3,976) 0.539 / 0.580 / 0.678. Clang ±10 unknown share 0.16–0.31. By ELF type: DYN (58,363 rows) 0.629, EXEC (45,052) 0.648. By regime: FT (81,795) 0.616, RHT (21,620) 0.717.
-Coverage of the locality analysis: 210 LineageBench test binaries (raw_wulver harvest) have no surviving debug ELF; 3% of rows skipped for no DWARF at the target. Punstrip: 233 binaries with <20% DWARF coverage skipped, 1,272 rows without DWARF at the target skipped.
+Coverage of the locality analysis: 210 LineageBench test binaries (raw_hpc harvest) have no surviving debug ELF; 3% of rows skipped for no DWARF at the target. Punstrip: 233 binaries with <20% DWARF coverage skipped, 1,272 rows without DWARF at the target skipped.
 
 ## Plan §12 — Evidence-coverage diagnostics (LineageBench test, 267,726 scored functions with ≥1 name sub-token)
 

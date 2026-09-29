@@ -4971,7 +4971,7 @@ PAPER DISCREPANCY: §4.2 says every occurrence of the placeholder is masked; the
 (a4_build_modctx.py / a4_predict.py) mask the FIRST occurrence (`replace(..., 1)`); all-occurrence masking was
 introduced only in the Punstrip builder (2026-09-04). Placeholder carries no name information either way; fix wording.
 Debug ELFs for TU locality: 401/611 test binaries still have their unstripped build (local data/raw + cross_project +
-clang_o1o3 + ftdomains2 = 320; the HPC cluster clang_train + ftdomains + raw_wulver(15) = +81); the other 210 raw_wulver
+clang_o1o3 + ftdomains2 = 320; the HPC cluster clang_train + ftdomains + raw_hpc(15) = +81); the other 210 raw_hpc
 harvest binaries' debug ELFs were deleted for disk. Locality is measured on the 401.
 Build 1334179 COMPLETED (rc 0): win10 reproduces a4_modctx on ALL 278,753 val+test rows (0 mismatch); callgraph rows:
 train 87.1% / test 91.4% have ≥1 resolved caller/callee (mean 4.3 / 5.5 fns) but 27% / 27% empty digests (neighbours carry
@@ -4984,11 +4984,11 @@ functions among those retained by the protocol". The TU-locality analysis uses t
 TU locality, LOCAL share (309 test binaries with debug ELF, 19,994 scored rows; small local_main GNU tools + clang_o1o3 +
 ftdomains2 + cross_project): same-source-file share of the digest source set = win5 0.715 / win10 0.607 / win20 0.479;
 callgraph 0.611 (mean 3.2 fns); uniform-random expectation 0.235. By build: gcc O0 0.677, O1 0.633, O2 0.584, O3 0.645;
-clang O1 0.566, O3 0.563 (window ±10). Majority-same-file 0.64–0.76. the HPC cluster share (clang_train/ftdomains/raw_wulver 81
+clang O1 0.566, O3 0.563 (window ±10). Majority-same-file 0.64–0.76. the HPC cluster share (clang_train/ftdomains/raw_hpc 81
 bins) pending → merge.
 TU locality MERGED (local 309 + the HPC cluster 143 bins, overlap deduped by (binary,addr); merge-key bug fixed same day — first
 merge collapsed rows because addr was not stored): 103,415 scored test rows, 390 binaries, 27 packages
-(results/dualhead_v2/tu_locality_merged.json; per-machine dumps tu_locality_{local,wulver}.json).
+(results/dualhead_v2/tu_locality_merged.json; per-machine dumps tu_locality_{local,hpc}.json).
 Same-source-file share of the digest source set (retained functions, addr2line on the unstripped build):
   window ±5 0.745 | ±10 0.637 | ±20 0.504 ; ±10 majority-same 0.70, any-same 0.97 ; callgraph 0.447 (mean 4.7 fns) ;
   uniform-random expectation 0.078  → the ±10 window is 8× the random baseline, callgraph 5.7×.
@@ -4998,7 +4998,7 @@ Same-source-file share of the digest source set (retained functions, addr2line o
 Reading: contiguity holds in our default builds at every O-level (GCC −O1..−O3 reorder within the TU only slightly:
 0.70→0.62); Clang lower but still 5–10× random. Call-graph neighbours are LESS TU-local than the address window under
 GCC (0.31–0.52) and small (≈4.7 fns, 27% carry no evidence tokens). Coverage caveat: 390/611 test binaries (the 210
-raw_wulver harvest binaries have no surviving debug ELF; 3% of rows skipped for no DWARF at the target).
+raw_hpc harvest binaries have no surviving debug ELF; 3% of rows skipped for no DWARF at the target).
 Sensitivity array 1334182 (adopted head a4_codet5p220m_modctx_dm_v1, test rows only, digest source set swapped at
 INFERENCE, no retraining) — arms 0–3 done:
   | arm | F1 fn | F1 pkg | FT | NCT | novel |
