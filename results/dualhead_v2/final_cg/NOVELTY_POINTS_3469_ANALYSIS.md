@@ -1,6 +1,6 @@
 # Analysis of "HyDRA FSE Novelty-Strengthening Instructions (points 3, 4, 6, 9)"
 
-Date: 2026-09-29. Paper state: v4.4d (NJIT main 14f4d1f), text ends p.18, 41 refs. Nothing in the paper has been edited for this document yet.
+Date: 2026-09-29. Paper state: v4.4d (paper repository), text ends p.18, 41 refs. Nothing in the paper has been edited for this document yet.
 
 Both new analyses were run from the frozen caller/callee prediction dumps (`results/dualhead_v2/final_cg/predictions/`) with `scripts/ctx_checks/novelty_analyses.py`; output `novelty_analyses.json`. The router was refit locally with the paper's recipe (seed 42) and reproduces the routed function-level F1 exactly (0.2374 vs 0.237 in the paper); the share routed to retrieval is 13.7%, inside the paper's five-seed range (13.9–15.7%).
 
@@ -39,7 +39,7 @@ Function-weighted: retrieval F1 0.628 (FT) vs 0.924 (RST).
 Reading:
 - The doc's promotion criterion is met: CI well above zero on the main metric. The conclusion "retrieval remains stronger on related software even after controlling for the identifier itself" is supported.
 - Honest caveats that must go in the text: (a) the median difference is 0 because 59% of the shared names are retrieved perfectly in both settings (gnulib helpers such as `quotearg_*`, `xalloc_die`, `close_stdout`); the effect comes from the other 41% (e.g. `main`: FT 0.475 vs RST 0.919; `signal_handler` 0.00 vs 1.00; `safe_read` 0.44 vs 1.00). (b) Generation improves on the same names too (+0.19), so the RST precedent is "closer" for both heads; the retrieval effect is larger, which is the point. (c) The matched names are not the same functions, only the same identifiers, which is exactly the confound the analysis is meant to remove.
-- Count discrepancy to resolve before quoting: the dump's `name_seen` column gives 4,481 FT seen functions, the paper's canonical category (Table 7) gives 4,680. Same RST count (28,998). The paper numbers must come from a rerun of the analysis inside `final_system_tables.py` on Wulver with the canonical category assignment and the canonical router choices (one CPU job, ~20 min). Local numbers will move slightly.
+- Count discrepancy to resolve before quoting: the dump's `name_seen` column gives 4,481 FT seen functions, the paper's canonical category (Table 7) gives 4,680. Same RST count (28,998). The paper numbers must come from a rerun of the analysis inside `final_system_tables.py` on the cluster with the canonical category assignment and the canonical router choices (one CPU job, ~20 min). Local numbers will move slightly.
 
 ## 2. Retrieval-similarity crossover
 
@@ -89,7 +89,7 @@ The paper is at the 18-page text limit. The two additions cost roughly 14 lines 
 
 ## Proposed order
 
-1. Add the two analyses to `final_system_tables.py` and rerun on Wulver (CPU) so the paper numbers use the canonical categories and router choices; 20–30 minutes.
+1. Add the two analyses to `final_system_tables.py` and rerun on the cluster (CPU) so the paper numbers use the canonical categories and router choices; 20–30 minutes.
 2. Insert the two compact tables and the interpretation sentences in RQ2 (v4.5a).
 3. Apply the two-factor wording (abstract, intro, contribution 2, §sec:benchmark, Related Work, conclusion) and the selective-naming touch-ups (v4.5b).
-4. Trim to p.18, rebuild, render-check, number audit, push to NJIT main, mirror to the anonymous branch.
+4. Trim to p.18, rebuild, render-check, number audit, push the paper, mirror to the anonymous branch.

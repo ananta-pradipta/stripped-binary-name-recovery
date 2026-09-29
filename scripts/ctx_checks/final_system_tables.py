@@ -6,7 +6,7 @@ Sections: table1, bootstrap_pkg, strata (category), cross (setting x category), 
 examples (Table 2 rows), running_example_candidates, evidence_strata, misc. CPU."""
 import csv, json, os, re, sys, glob, pickle, subprocess, collections, random, time
 import numpy as np, torch
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '$WORKSPACE/dh2'
 R_DIR = os.environ['R_DIR']; A_PREDS = os.environ['A_PREDS']; IN_DIR = os.environ['IN_DIR']; OUT = os.environ['OUT']; TAG = os.environ.get('TAG', 'sys')
 T0 = time.time(); REP = {'tag': TAG, 'R_DIR': R_DIR, 'A_PREDS': A_PREDS, 'IN_DIR': IN_DIR}
 def log(*a): print(f'[{time.time()-T0:7.1f}s]', *a, flush=True)

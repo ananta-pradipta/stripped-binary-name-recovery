@@ -1,5 +1,5 @@
 import json, os, re, collections, statistics, itertools
-ROOT='/home/user/cs785-project'
+ROOT='.'
 OUTD='results/phase0/audit'
 os.chdir(ROOT)
 audit={}

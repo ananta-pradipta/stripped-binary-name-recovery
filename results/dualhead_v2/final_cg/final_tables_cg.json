@@ -1,8 +1,8 @@
 {
  "tag": "cg",
- "R_DIR": "/project/hz79/_shared/cs785/dh2/results/c_lmemb_knn_cg",
- "A_PREDS": "/project/hz79/_shared/cs785/dh2/results/a4_codet5p220m_ctxcallgraph_dm_v1/val_test_preds.tsv",
- "IN_DIR": "/project/hz79/_shared/cs785/dh2/results/a4_ctx_callgraph_dm",
+ "R_DIR": "$WORKSPACE/dh2/results/c_lmemb_knn_cg",
+ "A_PREDS": "$WORKSPACE/dh2/results/a4_codet5p220m_ctxcallgraph_dm_v1/val_test_preds.tsv",
+ "IN_DIR": "$WORKSPACE/dh2/results/a4_ctx_callgraph_dm",
  "counts": {
   "joined": 278753,
   "test": 268136,

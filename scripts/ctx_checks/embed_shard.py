@@ -6,7 +6,7 @@ BS=int(os.environ.get('BS','16')); MAX_SRC=int(os.environ.get('MAX_SRC','1280'))
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 dev='cuda'
 try: tok=AutoTokenizer.from_pretrained(CKPT)
-except Exception: tok=AutoTokenizer.from_pretrained('/project/hz79/_shared/cs785/baselines/hf_local/codet5p-220m')
+except Exception: tok=AutoTokenizer.from_pretrained('$WORKSPACE/baselines/hf_local/codet5p-220m')
 enc=AutoModelForSeq2SeqLM.from_pretrained(CKPT).get_encoder().to(dev).eval()
 rows=[json.loads(l)['code'] for l in itertools.islice(open(ROWS), S, E)]
 Emb=torch.empty(len(rows), enc.config.d_model, dtype=torch.float16)

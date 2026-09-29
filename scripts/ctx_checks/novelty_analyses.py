@@ -5,7 +5,7 @@
 Router refit locally with the final_system_tables.py recipe (seed 42) and checked against the paper's routed F1."""
 import csv, json, re, subprocess, collections, sys
 import numpy as np
-D = '/home/apradipta/cs785-project/results/dualhead_v2/final_cg'
+D = './results/dualhead_v2/final_cg'
 def my_split(name):
     n = name.replace(' ', '').strip('_.'); n = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', n); n = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\1_\2', n)
     return [t.lower() for t in re.split(r'[_.\-]+', n) if t]

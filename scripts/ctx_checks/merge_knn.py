@@ -2,7 +2,7 @@
 """Concatenate embedding shards per tier, run top-2 cosine kNN from val/test to the train index (CPU), write preds.tsv (a4_predict
 format + margin) and eval.json. Env: IN_DIR (train/val/test.jsonl), SHARD_DIR (files {tier}_{start:07d}.pt), OUT_DIR."""
 import json, os, glob, re, torch, sys
-sys.path.insert(0, '/project/hz79/_shared/cs785/dh2')
+sys.path.insert(0, '$WORKSPACE/dh2')
 from src.evaluation.metrics import split_name
 IN=os.environ['IN_DIR']; SH=os.environ['SHARD_DIR']; OUT=os.environ['OUT_DIR']; os.makedirs(OUT, exist_ok=True)
 torch.set_num_threads(int(os.environ.get('SLURM_CPUS_PER_TASK','8')))

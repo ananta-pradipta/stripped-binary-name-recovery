@@ -7,7 +7,7 @@ features from results/system_cg/system_preds.tsv (confR = s1, margin, confA = c_
 CPU."""
 import csv, json, os, re, subprocess, collections, random
 import numpy as np, torch
-W = '/project/hz79/_shared/cs785/dh2'; P = '/project/hz79/_shared/cs785/punstrip'
+W = '$WORKSPACE/dh2'; P = '$WORKSPACE/punstrip'
 OUTD = f'{P}/results/system_cg_transfer'; os.makedirs(OUTD, exist_ok=True)
 def my_split(name):
     n = name.replace(' ', '').strip('_.'); n = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', n); n = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\1_\2', n)

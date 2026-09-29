@@ -5350,7 +5350,7 @@ Local router refit (same recipe, seed 42) reproduces routed fn F1 0.2374 (paper 
    Macro-by-name retrieval F1 FT 0.673 vs RST 0.909, Δ +0.236, paired-bootstrap 95% CI [0.193, 0.280]; EM 0.643 vs 0.900 (Δ +0.257, CI [0.212, 0.302]);
    s1 0.950 vs 0.977 (Δ +0.027, CI [0.023, 0.031], RST>FT for 81% of names); margin 0.008 vs 0.012. Median Δ = 0 (59% of names tie, mostly both 1.0);
    RST>FT for 36% of names, FT>RST for 5%. Generation on the same names also rises (0.489→0.680). Verdict: promote (CI > 0).
-   Caveat: dump name_seen gives 4,481 FT seen fns vs 4,680 in the paper's canonical CAT → recompute on Wulver with final_system_tables.py before quoting.
+   Caveat: dump name_seen gives 4,481 FT seen fns vs 4,680 in the paper's canonical CAT → recompute on the cluster with final_system_tables.py before quoting.
 2. Similarity crossover (s1 deciles): G leads in deciles 1–9 (R−G −0.10…−0.04), R leads only in decile 10 (s1 ≥ 0.970: R 0.877 / G 0.690 / routed 0.878);
    router share to R 0.6% → 27% (d9) → 89% (d10); routed ≥ max(R,G) in every decile (d9: 0.260 vs 0.227/0.190). Finer bins: crossover at s1 ≈ 0.96–0.97.
    Within seen names R>G from decile 2 up; within novel names G>R everywhere. 2D grid: at s1≥0.95, c_gen≥0.8 R 0.833 ≈ G 0.846 (router 66% R);
