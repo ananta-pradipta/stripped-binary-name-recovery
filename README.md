@@ -243,15 +243,15 @@ router keeps both.
 |---|---|---|---|---|---|---|
 | F1 on covered functions | 0.979 | 0.921 | 0.737 | 0.560 | 0.383 | 0.237 |
 
-Expected calibration error 0.036; correlation between predicted and actual F1 0.74.
+Expected calibration error 0.032 (mean over five router/regressor seeds); correlation between predicted and actual F1 0.76.
 
 ### Punstrip (public cross-project split, 22,926 functions, identical keys for every system)
 
 | System | P | R | F1 (full) | F1 (strict) | our F1 fn / pkg | seen | novel |
 |---|---|---|---|---|---|---|---|
-| **HyDRA (routed, trained on Punstrip-train only)** | 0.557 | **0.542** | **0.549** | **0.467** | **0.447 / 0.626** | 0.761 | **0.284** |
-| HyDRA-G | 0.528 | 0.514 | 0.521 | 0.447 | 0.414 / 0.607 | 0.662 | 0.285 |
-| HyDRA-R | 0.366 | 0.360 | 0.363 | 0.204 | 0.311 / 0.530 | 0.758 | 0.078 |
+| **HyDRA (routed, trained on Punstrip-train only)** | 0.514 | **0.511** | **0.512** | **0.424** | **0.436 / 0.649** | 0.776 | **0.258** |
+| HyDRA-G | 0.481 | 0.485 | 0.483 | 0.407 | 0.398 / 0.626 | 0.659 | 0.263 |
+| HyDRA-R | 0.362 | 0.354 | 0.358 | 0.202 | 0.306 / 0.535 | 0.740 | 0.080 |
 | SymGen-34B, LoRA on Punstrip-train | 0.439 | 0.430 | 0.435 | 0.395 | 0.316 / 0.434 | 0.416 | 0.264 |
 | BLens, published model | **0.656** | 0.355 | 0.461 | 0.293 | 0.394 / 0.622 | **0.775** | 0.196 |
 | XFL, published | 0.610 | 0.195 | 0.296 | 0.085 | 0.223 / 0.516 | 0.517 | 0.071 |
@@ -264,15 +264,15 @@ to ±0.001 (BLens 0.461 / 0.293, XFL 0.296 / 0.085).
 
 ### Case study (whole binaries, routed system as configured above)
 
-| Binary | Regime | Functions | F1 / EM | F1@10% / EM@10% | F1@50% / EM@50% |
+| Binary | Transfer setting | Functions | F1 / EM | F1@10% / EM@10% | F1@50% / EM@50% |
 |---|---|---|---|---|---|
-| cvs (O0) | far transfer | 1,216 | 0.385 / 26.4% | 0.992 / 94.3% | 0.657 / 51.0% |
-| lighttpd (O2) | far transfer | 385 | 0.169 / 0.0% | 0.259 / 0.0% | 0.218 / 0.0% |
-| nginx 1.18 (O2) | related-software transfer | 397 | 0.950 / 85.9% | 1.000 / 100% | 1.000 / 100% |
+| cvs (O0) | far transfer | 1,216 | 0.385 / 27.0% | 0.975 / 91.8% | 0.664 / 52.0% |
+| lighttpd (O2) | far transfer | 385 | 0.176 / 0.3% | 0.333 / 0.0% | 0.210 / 0.5% |
+| nginx 1.18 (O2) | related-software transfer | 397 | 0.964 / 90.2% | 1.000 / 100.0% | 1.000 / 100.0% |
 
 Debian's shipped `tcpreplay` 4.2.6-1 (Punstrip test, 1,398 functions): the two CVE sites present as functions
-(`dlt_en10mb_encode`, CVE-2018-17974; `get_l2len`, CVE-2018-20553) are named exactly with confidence >= 0.999 in every
-executable that contains them; suite-wide F1 0.752 / EM 59.2%.
+(`dlt_en10mb_encode`, CVE-2018-17974; `get_l2len`, CVE-2018-20553) are named exactly with generation confidence >= 0.998 in every
+executable that contains them; suite-wide F1 0.764 / EM 60.2%.
 
 ### Cost
 
