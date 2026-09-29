@@ -5381,3 +5381,11 @@ Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch
    RESUBMITTED 2026-09-29 21:50 ET on course_gpu (hz79 queue ~95 deep; hz79 jobs 1356633–1356645 cancelled): jobs 1356797–1356808 = f1..f3 × empty/strings/calls/callgraph,
    a100_10g slices, --bs 2 --accum 16 (effective batch 32 as before), bf16, 2 CPU / 16 GB / 20 h (billing budget 150K min, 124K left); measured 100 steps / 6 min → ~16 h per run.
    Stage-0 knockout job 1356718 (course_gpu). Scripts: stageA_train_course.sbatch, stage0_knockout_course.sbatch.
+   STAGE 0 RESULT (job 1356718, frozen a4_codet5p220m_ctxcallgraph_dm_v1, official val 10,617 fns; fn/pkg; FT 7 pkgs, RST 3):
+     full digest 0.2157/0.3661 (FT 0.1613/0.2111, RST 0.6934/0.7277) — reproduces stored val exactly
+     strings only 0.2130/0.3666 (FT 0.1586/0.2096, RST 0.6916/0.7331)
+     calls only 0.2009/0.3444 (FT 0.1509/0.2041, RST 0.6405/0.6718)
+     empty 0.1905/0.3420 (FT 0.1421/0.2093, RST 0.6149/0.6517)
+     body lib-calls masked (digest kept) 0.1889/0.3101 (FT 0.1459/0.1825, RST 0.5661/0.6079)
+   Reading: removing interprocedural E does not help FT (−0.003 fn) → no strong paradox at inference level; S carries the digest;
+   target-body library calls matter far more on RST (−0.127 fn) than FT (−0.015) = transfer-dependent utility, not paradox (distribution-shift caveat).
