@@ -5378,3 +5378,6 @@ Variants: empty (A0) / strings (A1: neighbour string tokens only) / calls (A2: n
 Recipe unchanged: CodeT5+ 220M, bs4 x accum8, bf16, max-src 1280, 3 epochs, eval-every 2000, seed 42; dev scored with a4_predict.py.
 Stage 0 diagnostic (no training): frozen head on the official val tier with digest rewritten (strings-only / calls-only / empty / body library calls masked).
 Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch,stage0_knockout.py,stage0_knockout.sbatch,stageA_analyze.py}. Build job 1356627 (general, CPU).
+   RESUBMITTED 2026-09-29 21:50 ET on course_gpu (hz79 queue ~95 deep; hz79 jobs 1356633–1356645 cancelled): jobs 1356797–1356808 = f1..f3 × empty/strings/calls/callgraph,
+   a100_10g slices, --bs 2 --accum 16 (effective batch 32 as before), bf16, 2 CPU / 16 GB / 20 h (billing budget 150K min, 124K left); measured 100 steps / 6 min → ~16 h per run.
+   Stage-0 knockout job 1356718 (course_gpu). Scripts: stageA_train_course.sbatch, stage0_knockout_course.sbatch.
