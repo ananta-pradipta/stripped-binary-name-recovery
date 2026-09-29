@@ -5367,3 +5367,14 @@ c_lmemb_knn_cg embeddings, prediction dumps, system_cg, ctx_layout JSONs, baseli
 Saved PDF paper/fse/hydra_fse_baseline_pre_extcall_2026-09-29.pdf sha256 4b0191bcd24f74b5f5b1686af67cd07687a2e26412d66dc229e9fa18c1069cb5.
 Analysis of the plan: results/dualhead_v2/final_cg/EXTCALL_PLAN_ANALYSIS_20260929.md (verdict: post-submission study, ~155 A100-h, 3–5 weeks; Stage-0 inference knockouts first).
 Digest composition (22K test sample): ~25% library-call-like tokens / 75% string-derived, 27% empty digests. Punstrip gen head: none 0.373/0.584, callgraph 0.386/0.621 (fn/pkg).
+
+## 2026-09-29 — STAGE A (ext-call reliability plan) STARTED. User: "do stage A first to check the result" (20:50 ET)
+Internal train-only folds (dev packages disjoint; regime by the official rule computed per fold: family member in fold-train OR >=60% canonical names in fold-train):
+  f1 dev: coreutils2 cflow gzip which (related candidates) + bash strace jq htop curl nano (far)
+  f2 dev: binutils2 diffutils grep time + libarchive groff lua screen wget texinfo
+  f3 dev: coreutils m4 zlib + less nginx rcs lz4 pcre2 gnuchess mailutils
+Fold-train = other training packages minus a 2% binary slice (checkpoint selection only). Dev: drop tok_hash in fold-train, drop in_dynsym.
+Variants: empty (A0) / strings (A1: neighbour string tokens only) / calls (A2: neighbour library-call tokens only, Ghidra artefacts removed) / callgraph (A3: adopted digest verbatim).
+Recipe unchanged: CodeT5+ 220M, bs4 x accum8, bf16, max-src 1280, 3 epochs, eval-every 2000, seed 42; dev scored with a4_predict.py.
+Stage 0 diagnostic (no training): frozen head on the official val tier with digest rewritten (strings-only / calls-only / empty / body library calls masked).
+Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch,stage0_knockout.py,stage0_knockout.sbatch,stageA_analyze.py}. Build job 1356627 (general, CPU).
