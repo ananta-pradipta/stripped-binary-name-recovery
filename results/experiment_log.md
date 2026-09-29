@@ -5336,3 +5336,22 @@ Tag a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1; preds results/a4_codet5p220m_
 (FT 0.059 / RST 0.297; best val-sub 0.0869 @16000). TEST (268,136): fn F1 0.0696 / pkg 0.1547 / EM 0.69% / FT 0.036 (pkg 0.060) / RST 0.240 (pkg 0.265) /
 seen 0.299 / novel 0.037; top prediction 2.0% (uniqueness 0.038). Adopted pretrained head: 0.216 val / 0.2138 / 0.4030 → 67% relative reduction. Replaces the
 address-context scratch row (0.079/0.069/0.159) in Table 7; RQ3 text updated (paper v4.3g). MIG-slice duplicate 1353683 cancelled; earlier bs2/bs4 attempts OOM'd on 10 GB slices.
+
+## 2026-09-29 — Router transfer LineageBench → Punstrip (no refit), job 1356413 (`scripts/ctx_checks/router_transfer_punstrip.py`)
+LB-val-fitted MLP router + quality regressor applied to Punstrip test (caller/callee system): transferred 0.4064 micro / 0.6009 pkg, routes 37.6% → R;
+Punstrip-fitted 0.4236 / 0.6437, 17.2% → R; agreement 75.9%; G-only 0.386/0.621, R-only 0.297/0.530, oracle 0.453/0.666. Selective (transferred regressor)
+F1@5/10/20/30/50 = 0.932/0.944/0.909/0.868/0.662, ECE 0.078; Punstrip-fitted regressor 0.993/0.996/0.976/0.907/0.690, ECE 0.028. Reading: features transfer,
+decision boundary/calibration do not fully (seen share 34% vs 13%); refit on target validation needed. BLens-evaluator numbers: results/system_cg_transfer/score_report.json.
+Results: results/dualhead_v2/final_cg/router_transfer_punstrip.json.
+
+## 2026-09-29 — Novelty analyses from frozen caller/callee dumps (scripts/ctx_checks/novelty_analyses.py → results/dualhead_v2/final_cg/novelty_analyses.json)
+Local router refit (same recipe, seed 42) reproduces routed fn F1 0.2374 (paper 0.237); route share 13.7% (within 5-seed range 13.9–15.7%).
+1. Matched-name FT vs RST (seen names present in both settings): 393 canonical names, 2,033 FT fns (45 pkgs) / 2,675 RST fns (21 pkgs).
+   Macro-by-name retrieval F1 FT 0.673 vs RST 0.909, Δ +0.236, paired-bootstrap 95% CI [0.193, 0.280]; EM 0.643 vs 0.900 (Δ +0.257, CI [0.212, 0.302]);
+   s1 0.950 vs 0.977 (Δ +0.027, CI [0.023, 0.031], RST>FT for 81% of names); margin 0.008 vs 0.012. Median Δ = 0 (59% of names tie, mostly both 1.0);
+   RST>FT for 36% of names, FT>RST for 5%. Generation on the same names also rises (0.489→0.680). Verdict: promote (CI > 0).
+   Caveat: dump name_seen gives 4,481 FT seen fns vs 4,680 in the paper's canonical CAT → recompute on Wulver with final_system_tables.py before quoting.
+2. Similarity crossover (s1 deciles): G leads in deciles 1–9 (R−G −0.10…−0.04), R leads only in decile 10 (s1 ≥ 0.970: R 0.877 / G 0.690 / routed 0.878);
+   router share to R 0.6% → 27% (d9) → 89% (d10); routed ≥ max(R,G) in every decile (d9: 0.260 vs 0.227/0.190). Finer bins: crossover at s1 ≈ 0.96–0.97.
+   Within seen names R>G from decile 2 up; within novel names G>R everywhere. 2D grid: at s1≥0.95, c_gen≥0.8 R 0.833 ≈ G 0.846 (router 66% R);
+   c_gen 0.2–0.5 R 0.269 vs G 0.104 (router 63% R). Verdict: threshold-like crossover, promote as table (10 deciles too flat for a line plot).

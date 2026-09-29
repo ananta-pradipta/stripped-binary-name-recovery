@@ -1,0 +1,145 @@
+{
+ "tcpreplay": {
+  "n": 1398,
+  "binaries": [
+   "tcpbridge",
+   "tcpcapinfo",
+   "tcpliveplay",
+   "tcpprep",
+   "tcpreplay-edit",
+   "tcprewrite"
+  ],
+  "F1": 0.7642414333401459,
+  "EM": 0.6015736766809728,
+  "name_in_string_share": 0.6087267525035766,
+  "not_visible": {
+   "n": 547,
+   "F1": 0.4029119874640901,
+   "EM": 0.07678244972577697
+  },
+  "dlt_en10mb_encode": [
+   {
+    "bin": "tcpbridge",
+    "pred": "dlt_en10mb_encode",
+    "head": "A",
+    "confR": "0.9287",
+    "confA": "0.9989"
+   },
+   {
+    "bin": "tcpreplay-edit",
+    "pred": "dlt_en10mb_encode",
+    "head": "A",
+    "confR": "0.9269",
+    "confA": "0.9989"
+   },
+   {
+    "bin": "tcprewrite",
+    "pred": "dlt_en10mb_encode",
+    "head": "A",
+    "confR": "0.9277",
+    "confA": "0.9989"
+   }
+  ],
+  "get_l2len": [
+   {
+    "bin": "tcpbridge",
+    "pred": "get_l2len",
+    "head": "A",
+    "confR": "0.9381",
+    "confA": "0.9995"
+   },
+   {
+    "bin": "tcpliveplay",
+    "pred": "get_l2len",
+    "head": "A",
+    "confR": "0.9372",
+    "confA": "0.9995"
+   },
+   {
+    "bin": "tcpprep",
+    "pred": "get_l2len",
+    "head": "A",
+    "confR": "0.9376",
+    "confA": "0.9995"
+   },
+   {
+    "bin": "tcpreplay-edit",
+    "pred": "get_l2len",
+    "head": "A",
+    "confR": "0.9375",
+    "confA": "0.9995"
+   },
+   {
+    "bin": "tcprewrite",
+    "pred": "get_l2len",
+    "head": "A",
+    "confR": "0.9379",
+    "confA": "0.9995"
+   }
+  ],
+  "packet2tree": [],
+  "get_next_packet": [],
+  "get_ipv4": [
+   {
+    "bin": "tcpbridge",
+    "pred": "get_ipv4",
+    "head": "A",
+    "confR": "0.9219",
+    "confA": "0.9981"
+   },
+   {
+    "bin": "tcpliveplay",
+    "pred": "get_ipv4",
+    "head": "A",
+    "confR": "0.9276",
+    "confA": "0.9983"
+   },
+   {
+    "bin": "tcpprep",
+    "pred": "get_ipv4",
+    "head": "A",
+    "confR": "0.9291",
+    "confA": "0.9983"
+   },
+   {
+    "bin": "tcpreplay-edit",
+    "pred": "get_ipv4",
+    "head": "A",
+    "confR": "0.9221",
+    "confA": "0.9980"
+   },
+   {
+    "bin": "tcprewrite",
+    "pred": "get_ipv4",
+    "head": "A",
+    "confR": "0.9221",
+    "confA": "0.9983"
+   }
+  ],
+  "dlt_en10mb_decode": [
+   {
+    "bin": "tcpbridge",
+    "pred": "dlt_en10mb_decode",
+    "head": "A",
+    "confR": "0.9097",
+    "confA": "0.9989"
+   },
+   {
+    "bin": "tcpreplay-edit",
+    "pred": "dlt_en10mb_decode",
+    "head": "A",
+    "confR": "0.9097",
+    "confA": "0.9989"
+   },
+   {
+    "bin": "tcprewrite",
+    "pred": "dlt_en10mb_decode",
+    "head": "A",
+    "confR": "0.9097",
+    "confA": "0.9989"
+   }
+  ]
+ },
+ "punstrip_name_in_input": 0.09560930389347716,
+ "head_share_R": 0.1717074396782842
+}
