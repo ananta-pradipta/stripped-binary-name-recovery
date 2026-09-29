@@ -5336,3 +5336,10 @@ Tag a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1; preds results/a4_codet5p220m_
 (FT 0.059 / RST 0.297; best val-sub 0.0869 @16000). TEST (268,136): fn F1 0.0696 / pkg 0.1547 / EM 0.69% / FT 0.036 (pkg 0.060) / RST 0.240 (pkg 0.265) /
 seen 0.299 / novel 0.037; top prediction 2.0% (uniqueness 0.038). Adopted pretrained head: 0.216 val / 0.2138 / 0.4030 → 67% relative reduction. Replaces the
 address-context scratch row (0.079/0.069/0.159) in Table 7; RQ3 text updated (paper v4.3g). MIG-slice duplicate 1353683 cancelled; earlier bs2/bs4 attempts OOM'd on 10 GB slices.
+
+## 2026-09-29 — Router transfer LineageBench → Punstrip (no refit), job 1356413 (`scripts/ctx_checks/router_transfer_punstrip.py`)
+LB-val-fitted MLP router + quality regressor applied to Punstrip test (caller/callee system): transferred 0.4064 micro / 0.6009 pkg, routes 37.6% → R;
+Punstrip-fitted 0.4236 / 0.6437, 17.2% → R; agreement 75.9%; G-only 0.386/0.621, R-only 0.297/0.530, oracle 0.453/0.666. Selective (transferred regressor)
+F1@5/10/20/30/50 = 0.932/0.944/0.909/0.868/0.662, ECE 0.078; Punstrip-fitted regressor 0.993/0.996/0.976/0.907/0.690, ECE 0.028. Reading: features transfer,
+decision boundary/calibration do not fully (seen share 34% vs 13%); refit on target validation needed. BLens-evaluator numbers: results/system_cg_transfer/score_report.json.
+Results: results/dualhead_v2/final_cg/router_transfer_punstrip.json.
