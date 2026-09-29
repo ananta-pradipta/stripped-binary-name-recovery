@@ -1,0 +1,21 @@
+{
+ "n": 268136,
+ "fn_F1": 0.0696,
+ "pkg_F1": 0.1547,
+ "EM": 0.0069,
+ "pkgs": 50,
+ "FT_fn": 0.0356,
+ "RST_fn": 0.2399,
+ "FT_pkg": 0.0604,
+ "RST_pkg": 0.2653,
+ "top_preds": [
+  [
+   "ngx_http_upstream_process_header",
+   0.0203
+  ],
+  [
+   "fts5_api_phrase_next",
+   0.0167
+  ]
+ ]
+}

@@ -4928,3 +4928,411 @@ router under-routes to retrieval there (13%) → seen EM 44% vs R 70%. Added as 
 - Reading: SymGen is the strongest baseline in the strict setting (+0.10 over BLens) and near ours on novel names (0.264 vs 0.284), but 0.416 on seen names where retrieval is exact (ours 0.761) — the head-per-regime pattern again. Paper RQ5 Table 9 row + prose filled (FSE draft); strata row (Table 10) pending a strata re-run with SymGen included.
 - Report: `results/punstrip/score_report_extra_final.json` (local copy of HPC `punstrip/results/system/score_report_extra_final.json`); slurm `punstrip/slurm/score_extra_final_1319262.out`.
 - **Strata (job 1319267, `punstrip_strata_v2.py`, adds SymGen): SymGen-34B seen 0.418 F1 / 21.3% EM; novel-known 0.309 / 9.1%; novel-OOV 0.214 / 9.1%; all 0.316 / 13.3%** (all-F1 matches score_extra_final micro 0.316 → join + cleaning consistent). Ours routed 0.764/44.2%, 0.323/9.2%, 0.241/9.1%; G 0.665, 0.326, 0.241; R 0.761/70.0%, 0.102, 0.053; BLens 0.775/69.0%, 0.229, 0.164. Paper Table 10 row added. Report `results/punstrip/punstrip_strata_v2.json`.
+
+## 2026-09-24 01:30 ET — Precision / recall for the LineageBench main table (job 1319532, `scripts/score_pr.py`)
+- Common keys 268,136 (ours ∩ SymGen ∩ BLens). Function-level means: routed P 0.249 / R 0.234 / F1 0.237 / EM 10.7%; G 0.226 / 0.209 / 0.213 / 5.9%; R 0.141 / 0.138 / 0.138 / 10.2%; SymGen-34B 0.154 / 0.144 / 0.145 / 2.9%; BLens 0.077 / 0.054 / 0.060 / 1.4%.
+- Package-level: routed 0.480 / 0.471 / 0.472; SymGen 0.202 / 0.196 / 0.194; BLens 0.206 / 0.163 / 0.175 (key set differs by 510 rows from the 267,626-key run, hence ±0.004 on baselines' macro F1; paper keeps the earlier macro F1 and adds function-level P/R, which agree with the table's fn F1 within 0.001).
+- FT/NCT P/R: routed FT 0.157/0.143, NCT 0.706/0.688; SymGen FT 0.127/0.117, NCT 0.286/0.277; BLens FT 0.023/0.012, NCT 0.348/0.265.
+- Report `results/dualhead_v2/score_pr.json` (the HPC cluster `dh2/results/c_lmemb_knn/score_pr.json`). Paper Table 5 now has P (fn) and R (fn) columns.
+
+## 2026-09-24 03:20 ET — Reviewer-round data checks (job 1320029, `scripts/dump_per_pkg.py`; local `scripts/bootstrap_ci.py`)
+- **Audit of retrieval EM on novel names:** 48 test functions (all novel-known, 0.02%) have retrieval EM although the name is "novel": their raw symbol is absent from training but the canonical form (demangled, templates stripped) coincides with a training name; the seen flag is computed on raw symbols (0 disagreements with raw_in_train). 199 of 234,657 novel rows have a canonical name in training; reclassifying them changes no reported number by >0.001. Paper Table 6 note rewritten accordingly.
+- **Package-level paired bootstrap (10,000 resamples of the 50 packages, common key set):** routed − SymGen +0.278 [0.194, 0.364]; routed − BLens +0.296 [0.241, 0.355]; routed − G +0.072 [0.048, 0.096]; routed − R +0.052 [0.033, 0.072]; G − SymGen +0.206 [0.142, 0.271]. No interval includes 0. Package-level means on this key set: routed 0.472, G 0.400, R 0.419, SymGen 0.194, BLens 0.175.
+- **NCT-threshold sensitivity** (family-linked packages fossil, openresty stay NCT): thr 0.50/0.60 → 23 NCT / 27 FT identical; thr 0.70 → 22/28 (psmisc moves to FT); FT fn-F1 routed 0.145→0.146, NCT 0.693→0.694; FT pkg-F1 0.168→0.178. Paper RQ2 sentence added.
+- Package-count unit resolved for the paper: 120 packages (project at one version/fork; 16 families of 35 members + 85 singletons), tiers 59/10/51 packages, 50 test packages retain functions after filtering (gperf2 fully deduplicated).
+- Dump: `results/dualhead_v2/per_pkg_dump.json`.
+
+## 2026-09-24 05:05 ET — Name categories recomputed with the CANONICAL seen flag (job 1320515, `scripts/canon_categories.py`)
+- Seen = canonical (demangled, template-stripped) test name ∈ canonical training names. 199 test rows move from novel-known to seen. Counts: seen 33,678 (12.6%), novel-known 81,631 (30.4%), novel-OOV 152,827 (57.0%). Retrieval EM on canonical-novel rows = 0 (by construction now).
+- Per category F1/EM (common 268,136 keys): seen R 0.866/81.4%, G 0.664/39.0%, routed 0.856/77.2%, SymGen 0.262/6.9%, BLens 0.382/10.3%; novel-known R 0.046/0.0%, G 0.201/1.8%, routed 0.200/1.7%, SymGen 0.168/2.3%, BLens 0.019/0.0%; novel-OOV R 0.027/0.0%, G 0.119/0.8%, routed 0.119/0.8%, SymGen 0.106/2.3%, BLens 0.011/0.1%. Raw-flag numbers (previous Table 6) differ by ≤0.004.
+- Paper Table 6, §5.3 counts, Fig.4 ⑤, and the "82%" seen-EM mentions updated (now 81%). Report `results/dualhead_v2/canon_categories.json`.
+
+## 2026-09-25 — Advisor context checks: controlled context-source comparison (jobs 1334179–1334184)
+Trigger: advisor review 2026-09-24 (address-neighbourhood context "surprisingly effective"; TU-contiguity assumption
+too strong; wants caller/callee-only on the SAME backbone, a random-same-binary control, layout sensitivity; clearer
+contribution; BinaryAI ICSE'24). Design: `scripts/ctx_checks/a4_build_ctxvar.py` = the modctx digest recipe (same
+tokens/ranking/TOP=40/comment prefix/first-occurrence masking, dm-canonized targets) with the SOURCE SET swapped:
+win5/win10/win20 (address window), callgraph (direct callees+callers, cap 40), random (20 fns uniform from the same
+binary, seeded per (binary,addr)), empty. Smoke: win10 reproduces results/a4_modctx digests byte-for-byte (42/42 val
+rows, 6 bins); full build asserts the same on all val+test rows (exit 3 on any mismatch).
+Jobs: 1334179 build (CPU) → 1334180 train callgraph / 1334181 train random (CodeT5+ 220M, a4_train_dm recipe, 3 ep,
+bs4×8, max-src 1280) → 1334183/1334184 predict val+test; 1334182 array [win10,win5,win20,random,empty,callgraph] =
+inference-only sensitivity of the ADOPTED head (a4_codet5p220m_modctx_dm_v1) on test rows (win10 arm must reproduce
+test 0.2125). Layout JSON for the DWARF/addr2line TU-locality analysis (`ctx_layout_extract.py` → `tu_locality.py`)
+is produced by the build job.
+DEFECT FOUND (a4_build_poolctx.py, the "address+call-graph+binary-pool" row of Table 7): the calls tier resolved
+FUN_ references by string-matching the row key ('0x'+hex.lstrip('0x')), which only works when Ghidra address == BAP
+key. On PIE binaries (Ghidra base 0x100000, BAP entry +4) it resolved 0 of 176 refs (acct_ac_O0); on EXEC binaries
+it works (cvs 6963/8156). Test tier = 353 DYN / 258 EXEC → the call tier was EMPTY for ~58% of test (and train)
+binaries; the binary-pool tier was unaffected. Consequence: Table 7's 3-tier row understates call-graph context; the
+new callgraph-only head (ghidra_name-resolved) is the valid measurement. Paper must not cite the 3-tier row as a
+call-graph result.
+PAPER DISCREPANCY: §4.2 says every occurrence of the placeholder is masked; the LineageBench builders
+(a4_build_modctx.py / a4_predict.py) mask the FIRST occurrence (`replace(..., 1)`); all-occurrence masking was
+introduced only in the Punstrip builder (2026-09-04). Placeholder carries no name information either way; fix wording.
+Debug ELFs for TU locality: 401/611 test binaries still have their unstripped build (local data/raw + cross_project +
+clang_o1o3 + ftdomains2 = 320; the HPC cluster clang_train + ftdomains + raw_wulver(15) = +81); the other 210 raw_wulver
+harvest binaries' debug ELFs were deleted for disk. Locality is measured on the 401.
+Build 1334179 COMPLETED (rc 0): win10 reproduces a4_modctx on ALL 278,753 val+test rows (0 mismatch); callgraph rows:
+train 87.1% / test 91.4% have ≥1 resolved caller/callee (mean 4.3 / 5.5 fns) but 27% / 27% empty digests (neighbours carry
+no strings/lib calls); random: mean 19.8 fns, 0.1–0.8% empty; win5 12% empty, win20 2.4% empty (test). SMOKE PASS.
+NUANCE (verified): dh2/symgen_v2/decomp/<bin>.json holds ONLY the protocol's scored rows (nginx118_O2: 1,159 labelled fns
+→ 397 decompiled = 397 protocol rows; cvs_O0 1,419 → 1,216). Hence the "±10 address neighbours" of the adopted digest are
+the ±10 nearest RETAINED functions (after train-duplicate-body and linker-visible-name removal), not all functions of the
+binary; in RHT binaries the window therefore spans a wider address range. Paper §4.2 must say "ten address-adjacent
+functions among those retained by the protocol". The TU-locality analysis uses the same retained set.
+TU locality, LOCAL share (309 test binaries with debug ELF, 19,994 scored rows; small local_main GNU tools + clang_o1o3 +
+ftdomains2 + cross_project): same-source-file share of the digest source set = win5 0.715 / win10 0.607 / win20 0.479;
+callgraph 0.611 (mean 3.2 fns); uniform-random expectation 0.235. By build: gcc O0 0.677, O1 0.633, O2 0.584, O3 0.645;
+clang O1 0.566, O3 0.563 (window ±10). Majority-same-file 0.64–0.76. the HPC cluster share (clang_train/ftdomains/raw_wulver 81
+bins) pending → merge.
+TU locality MERGED (local 309 + the HPC cluster 143 bins, overlap deduped by (binary,addr); merge-key bug fixed same day — first
+merge collapsed rows because addr was not stored): 103,415 scored test rows, 390 binaries, 27 packages
+(results/dualhead_v2/tu_locality_merged.json; per-machine dumps tu_locality_{local,wulver}.json).
+Same-source-file share of the digest source set (retained functions, addr2line on the unstripped build):
+  window ±5 0.745 | ±10 0.637 | ±20 0.504 ; ±10 majority-same 0.70, any-same 0.97 ; callgraph 0.447 (mean 4.7 fns) ;
+  uniform-random expectation 0.078  → the ±10 window is 8× the random baseline, callgraph 5.7×.
+  By build (±10 same / majority / cg): gcc O0 0.70/0.78/0.52, O1 0.63/0.69/0.47, O2 0.62/0.68/0.40, O3 0.63/0.68/0.31;
+  clang O0 0.48/0.40/0.62, O1 0.54/0.60/0.67, O2 0.43/0.32/0.51, O3 0.54/0.58/0.68 (clang: 16–31% of window fns have no
+  DWARF = statically linked/unknown; clang share only 12 pkgs). DYN 0.63 vs EXEC 0.65. FT 0.62 vs RHT 0.72.
+Reading: contiguity holds in our default builds at every O-level (GCC −O1..−O3 reorder within the TU only slightly:
+0.70→0.62); Clang lower but still 5–10× random. Call-graph neighbours are LESS TU-local than the address window under
+GCC (0.31–0.52) and small (≈4.7 fns, 27% carry no evidence tokens). Coverage caveat: 390/611 test binaries (the 210
+raw_wulver harvest binaries have no surviving debug ELF; 3% of rows skipped for no DWARF at the target).
+Sensitivity array 1334182 (adopted head a4_codet5p220m_modctx_dm_v1, test rows only, digest source set swapped at
+INFERENCE, no retraining) — arms 0–3 done:
+  | arm | F1 fn | F1 pkg | FT | NCT | novel |
+  | win10 (reproduction) | 0.2125 | 0.400 | 0.1444 | 0.5529 | 0.1478 |  ← equals the adopted head (paper 0.213/0.400) ✔
+  | win5  | 0.2078 | 0.394 | 0.1399 | 0.5474 | 0.1434 |
+  | win20 | 0.2114 | 0.396 | 0.1463 | 0.5373 | 0.1494 |
+  | random-20 same binary | 0.1836 | 0.352 | 0.1313 | 0.4452 | 0.1355 |  ← = no-context level (0.184)
+Reading: the trained model's gain from context (+0.029 over no context) vanishes when the same recipe is fed random
+functions of the same binary → the signal is LOCAL (same-TU vocabulary), not binary-wide vocabulary. Window size is a
+mild trade-off (±5 −0.005, ±20 −0.001 overall; ±20 slightly better on FT/novel, worse on NCT). Arms empty/callgraph pending.
+Sensitivity array 1334182 COMPLETE (arms 4–5): empty digest 0.1703 / pkg 0.310 / FT 0.1204 / NCT 0.4197 / novel 0.1241;
+callers+callees at inference 0.1960 / 0.359 / 0.1379 / 0.4869 / 0.1413. Ordering (adopted head, inference-only swap):
+win10 0.2125 > win20 0.2114 > win5 0.2078 > callgraph 0.1960 > random 0.1836 > empty 0.1703. Random ≈ trained
+no-context model (0.184); callgraph recovers ~40% of the context gain over random; empty < no-context model because the
+head was trained with a digest. Files: dh2/results/a4_modctx_dm_sens_<mode>/test_eval.json.
+Punstrip counterpart submitted (user asked "have you tried this on Punstrip?"): `scripts/ctx_checks/punstrip_build_ctxvar.py`
+(same recipe as punstrip_build_modctx.py: ALL-occurrence masking, raw-name targets; win10 reproduces punstrip/data/test.jsonl
+byte-for-byte on the smoke), modes win10/win5/win20/callgraph/random/empty on the 23,875 test rows / 451 Debian binaries;
+TU locality with Debian dbgsym companions (`rebuild/dbg/dbg_elf_bins/<binpath>.debug`). Jobs: 1335916 build+locality (CPU)
+→ 1335917 array [0 win10,1 win5,2 win20,3 random,4 empty,5 callgraph] on a4_punstrip_modctx_v1 (reference test F1 under
+our scorer 0.4013 / macro 0.6012). Outputs: punstrip/data_ctx/<mode>/test.jsonl, punstrip/data_ctx/tu_locality_test.json,
+dh2/results/a4_punstrip_modctx_sens_<mode>/test_eval.json.
+Punstrip build 1335916 COMPLETED: win10 reproduces punstrip/data/test.jsonl on all 23,873 rows (0 mismatch); callgraph
+resolved for 59% of rows (mean 2.0 fns; 47% empty digests — Debian test binaries are small); random mean 19.1 fns.
+Punstrip TU locality (Debian dbgsym .debug companions; 218/451 binaries have usable DWARF, 6,280/23,873 scored rows;
+punstrip/data_ctx/tu_locality_test.json): ±10 same-file 0.587 (±5 0.685, ±20 0.489; majority 0.64; any 0.95);
+callgraph 0.442 (1.5 fns); uniform-random expectation 0.338 (high: small binaries with few source files). So on
+distribution builds the window is 1.7× random and still above the call graph; the ordering window > callgraph > random
+holds on Debian's own builds too.
+Punstrip sensitivity array 1335917 COMPLETE (a4_punstrip_modctx_v1, 23,873 test rows, our scorer, inference-only swap):
+  win10 0.4013 / macro 0.6012 / EM 14.2%  (= reference ✔) | win20 0.3999 / 0.6017 | win5 0.3966 / 0.5983 |
+  random-20 0.3683 / 0.5889 | callgraph 0.3428 / 0.5643 | empty 0.3265 / 0.5509.
+Reading: ordering window > random > callgraph > empty on Debian builds. Random keeps more of the gain than on LineageBench
+because Debian test binaries are small (random functions are same-file 34% of the time vs 8% on our corpus); the call
+graph is weakest because 47% of functions have no caller/callee with evidence tokens (mean 2.0 fns). Same-file share
+predicts the ordering on both corpora. (seen/novel split in these EFFECT lines is void: Punstrip rows carry
+`name_seen`, not `name_seen_in_train`; use punstrip_strata.py for strata.)
+
+## 2026-09-25 — Advisor plan v2 (`hydra_fse_professor_concerns_action_plan_v2.md`) gap items launched + CPU diagnostics
+Plan §5 C4 (address + callers/callees, single ranking over the union, same 40-token budget) and §7 (random control
+excluding the ±10 window, extra seeds): builder modes `addrcall`, `random_excl` (+ `--suffix _s1/_s2`, `--seed`).
+Jobs: 1336224 build2 (CPU) → 1336225 train addrcall → 1336226 predict; 1336227 sens2 [addrcall, random_excl_s1,
+random_excl_s2] on adopted head; 1336228 Punstrip sens2 [addrcall_s1, random_excl_s1, random_excl_s2].
+Diagnostics (`scripts/ctx_checks/ctx_diagnostics.py`, outputs dh2/results/ctx_layout/{layout_delta,bootstrap,coverage}.json):
+LAYOUT Δ = F1(adopted ±10 head) − F1(no-context head a4_codet5p220m_v1), test, joined 268,136 fns:
+  gcc O0 +0.033 (0.168→0.201, n 77,854) | O1 +0.026 | O2 +0.022 | O3 +0.021 ;
+  clang O0 +0.033 (n 1,957) | O1 +0.053 (n 8,045) | O2 +0.009 (n 1,358) | O3 +0.044 (n 7,982). Positive in all 8 builds.
+BOOT (package-level paired bootstrap, 10k, 50 pkgs, inference-swap arms on identical functions): address − random
+  +0.029 fn / +0.048 pkg [0.030, 0.067], address wins 41/50; address − callgraph +0.017 / +0.042 [0.028, 0.055], 42/50;
+  address − win5 +0.005 / +0.006 [0.003, 0.010]; address − win20 +0.001 / +0.004 [−0.001, 0.010] (n.s.);
+  address − empty +0.042 / +0.091 [0.068, 0.115], 47/50.
+COVERAGE (share of 267,726 scored test fns whose 40-token digest contains ≥1 / the first / all GT sub-tokens):
+  win10 0.471 / 0.359 / 0.031 | win20 0.506 / 0.387 / 0.028 | win5 0.414 / 0.311 / 0.029 | callgraph 0.310 / 0.207 / 0.032 |
+  random 0.304 / 0.220 / 0.003 | empty 0. Prefix coverage explains the ordering (0.36 vs 0.21/0.22); callgraph tokens
+  are precise when present (all-token 0.032 ≈ window) but sparse; random tokens are generic (all-token 0.003).
+Punstrip sens2 (1336228, inference swap on a4_punstrip_modctx_v1): addrcall (window ∪ callgraph, one ranking, 40 tokens)
+0.4042 / macro 0.6018 (vs window 0.4013 → +0.003, no complementarity at inference); random_excl seed1 0.3629, seed2 0.3609
+(window-excluded random; vs random-incl 0.3683). Build2 1336224 rc 0 (addrcall train mean 22.7 src fns; random_excl 19.9).
+LineageBench sens2 (1336227, adopted head, inference swap): addrcall (window ∪ callgraph, one ranking, 40 tokens) 0.2157 /
+pkg 0.4019 / FT 0.1481 / NCT 0.5542 / novel 0.1512 (vs window 0.2125/0.400/0.1444/0.5529/0.1478 → +0.003 fn, +0.002 pkg);
+random_excl seed1 0.1825 / 0.3417 / 0.1312 / 0.4396 / 0.1354; seed2 0.1827 / 0.3444 / 0.1313 / 0.4396 / 0.1356
+(random incl. window, seed 20260925: 0.1836 / 0.3521). Three random draws: 0.1825–0.1836 (sd < 0.001) — the random
+control is stable and ≈ the no-context model (0.184).
+Trained context heads — FULL val_xproj F1 (same recipe as adopted a4_codet5p220m_modctx_dm_v1, whose full val = 0.2249, FT 0.1691,
+NCT 0.6701): callgraph-only (1334180) 0.2152 (FT 0.1609, NCT 0.6928); random-only (1334181) 0.2058 (FT 0.1510, NCT 0.6877).
+Ordering on val: address > callgraph > random, FT gaps 0.008 / 0.018; NCT inverted (any hint helps copying on the three
+reuse-heavy val packages). Predicts 1334183 (callgraph) / 1334184 (random) running; test decides.
+TRAINED CONTEXT HEADS — TEST (268,136 fns; same recipe/budget/backbone; jobs 1334183/1334184):
+  | head | val | test fn | test pkg | EM | FT | NCT | seen | novel | uniq |
+  | ±10 address (adopted, modctx_dm)   | 0.2176 | 0.2125 | 0.4000 | 5.9% | 0.1444 | 0.5530 | 0.6659 | 0.1478 | 0.169 |
+  | callers+callees only (ctxcallgraph)| 0.2158 | 0.2138 | 0.4030 | 6.1% | 0.1451 | 0.5578 | 0.6795 | 0.1474 | 0.160 |
+  | 20 random same-binary (ctxrandom)  | 0.2065 | 0.1927 | 0.3891 | 5.5% | 0.1243 | 0.5346 | 0.6395 | 0.1289 | 0.201 |
+  | none (a4 run1, Table 7)            | 0.200  | 0.184  | 0.360  |      |        |        |        |        |       |
+READING (plan v2 §16 → CASE B, not Case A): when TRAINED on the source, callers+callees match the address window
+(+0.001 fn / +0.003 pkg, within noise) despite 27% empty digests; random-trained is +0.009 over no context but −0.020
+below either local source. The inference-swap ordering (window 0.213 > callgraph 0.196) was a train/test mismatch
+effect, not a property of the source. Revised claim: LOCAL evidence outside the target (layout-adjacent OR call-adjacent)
+is what helps; binary-wide vocabulary gives a third of the gain; the address window is the cheaper source (no call-graph
+resolution, works with the decompiler's function list alone) and its layout locality is measured. C4 (union) pending
+(1336225/1336226) → decides Case B vs Case C.
+Stats on the trained heads (test, 50 pkgs, package-level paired bootstrap 10k): address − callgraph −0.003 [−0.011, +0.005],
+address wins 23/50 → TIE; address − random +0.011 [+0.002, +0.019], 33/50; callgraph − random +0.014 [+0.005, +0.023], 38/50.
+Per-function ORACLE max(address, callgraph) = 0.2612 fn (vs 0.2125 / 0.2138) → +0.049; FT oracle 0.189 (vs 0.144), NCT
+0.624 (vs 0.553); the two heads emit the same prediction for only 12.1% of functions; perfect-F1 sets overlap 5.9% of 7.4%.
+→ the two LOCAL sources are equivalent on average and strongly complementary per function (advisor's selection idea has
+headroom); C4 union head pending; a confidence-based pick is testable from existing preds.
+Zero-training selection between the two trained local-context heads (pick the head with the higher generation confidence,
+from the preds TSVs; no fitting): VAL 0.2302 vs 0.2176/0.2158 single (+0.013); TEST 0.2224 fn / 0.4199 pkg vs 0.2125/0.4000
+(+0.010 fn, +0.020 pkg); callgraph chosen for 52% of test functions. Margin sweep: best d=+0.05 on val (0.2308), d=−0.05 on
+test (0.2224) → plain max-confidence (d=0) is the val-safe rule. Oracle ceiling 0.2612. This is the advisor's
+"select context by reliability" idea in its simplest form; integrating it into the routed system = 2 generation passes per
+function + router refit (c_gen feature changes) — NOT done; decision for user/advisor.
+UNION HEAD (address ∪ callers/callees, one ranking, 40 tokens; jobs 1336225/1336226): VAL 0.2192 (best of the four heads) |
+TEST fn 0.2165 pkg 0.4052 EM 6.0% | FT 0.1479 NCT 0.5600 | seen 0.6765 novel 0.1509. Bootstrap (pkg): union − address
++0.005 [−0.001, +0.011] 31/50 (n.s.); union − callgraph +0.002 [−0.004, +0.008]. Complementarity is NOT captured by the
+union: max-conf pick A/C 0.2224, C/U 0.2244, A/C/U 0.2247; oracle(A,C,U) 0.2825. → plan Case B (equivalent sources,
+small non-significant union gain); selection-by-reliability remains the lever (+0.010–0.012 fn with zero training).
+DECISION (recommended to user): keep the adopted address head for the submission (union +0.004 n.s.; adopting it would
+require router refit + full system rerun), report union/callgraph/random rows + complementarity + max-conf pick as
+analysis; note the deviation from the val rule (union val 0.2192 > address 0.2176) explicitly in the paper.
+
+## 2026-09-25 — Punstrip continuation (`hydra_punstrip_context_continuation_experiment.md`): trained context variants on Punstrip
+Recipe = P3 (a4_punstrip_modctx_v1, job 1232257, 21.5 h on a100_40g): a4_train_codet5p.py, CodeT5+ 220M, Punstrip train split
+(378,060 rows, 8,834 binaries, all decompiled), --bs 8 --accum 4 --max-src 1280 --bf16 --seed 42, default lr 5e-5 / 3 epochs,
+ALL-occurrence masking, RAW-name targets (as P3; scorer canonicalises), greedy, our scorer. Only the digest source set changes.
+Variants (builder punstrip_build_ctxvar.py, --seed 1): P0 none = masked code only (no comment prefix; analogue of LineageBench C0),
+P1 random_excl = 20 uniform functions excluding target and ±10 window, P2 callgraph = direct callers+callees (ghidra_name-resolved,
+cap 40), P4 addrcall = ±10 ∪ callers/callees single ranking, 40 tokens. P3 reused (recipe verified identical; builder win10
+reproduces punstrip/data/{train,val,test} byte-for-byte — smoke 242/242 on 12 train bins; full check in the build job).
+Jobs: build 1340916 (CPU) → train none 1340917 / random_excl 1340919 / callgraph 1340921 / addrcall 1340923 (gpu:a100, ~21 h
+each, in parallel) → predict 1340918 / 1340920 / 1340922 / 1340924 (val+test). Diagnostics after: scripts/ctx_checks/
+punstrip_ctx_diagnostics.py → punstrip/data_ctx/punstrip_ctx_{trained_comparison,bootstrap,complementarity,confidence_select,
+digest_stats}.json + results_table.csv. Callgraph coverage on Punstrip (plan §6.1): test 59% of functions with ≥1 resolved
+caller/callee, mean 2.0, 47% empty digests; train smoke 76% / 2.0 / 30% empty — recorded, to be stated with the result.
+Punstrip build 1340916 COMPLETED (~30 min): win10 reproduces punstrip/data on ALL 419,969 train+val+test rows (0 mismatch) → P3
+reuse valid. Rows per variant: train 378,060 / val 18,036 / test 23,873. Digest stats — callgraph: train 61.5% resolved (mean
+1.97 fns, 47.1% empty), val 54.6% (1.67, 52.7% empty), test 59.3% (2.03, 47.3% empty); random_excl: mean 17.7/18.1/18.2 fns,
+1.9%/1.8%/1.4% empty; addrcall: 18.8/18.9/19.4, 1.5%/0.9%/1.1% empty; win10: 17.6/17.9/18.0, 2.2%/1.1%/1.8% empty.
+Four trainings started 19:45 ET (1340917 none, 1340919 random_excl, 1340921 callgraph, 1340923 addrcall).
+Punstrip trainings, step 2000/~35,400 val_sub F1: none 0.3797 | random_excl 0.3909 | callgraph 0.4020 | addrcall 0.4343 (P3 final
+val_sub best 0.4876). Early ordering none < random < callgraph < union.
+
+## 2026-09-25 (late) — Advisor reply #2: token provenance + same-unit vs different-unit context (LineageBench, existing data)
+Advisor (23:00 ET): favours caller/callee as default if comparable in accuracy and cost (layout-independent); wants the
+compilation-unit explanation PROVEN: trace digest tokens to source files, separate prefix vs rest-of-name gains, compare
+same-unit-outside-window vs different-unit-same-binary context at fixed budget; state when address helps + limitation.
+Implementation (scripts/ctx_checks/provenance_build.py / provenance_analyze.py; source-file labels for all functions of the
+390 test binaries with debug ELFs = results/ctx_layout/files_map_test.json, 103,415 labelled functions):
+  per function: ±10 digest recomputed with per-token contributors → same-file token share; GT sub-token sources
+  (same_file / other_file / absent), prefix source; SU = ≤20 same-file functions OUTSIDE ±10; DU = ≤20 different-file
+  functions outside ±10 (seeded); rows for the adopted head → sens arms su/du. Analysis: T1 F1 by source on the identical
+  subset (incl. both-non-empty subset), T2 Δ(address−none) binned by same-file share (functions / tokens), T3 prefix
+  recall vs rest-of-name F1 for none/address/random/SU/DU, T4 Δ by prefix provenance, package bootstraps SU−DU, address−SU.
+Smoke (3 binaries, 3,862 fns): same-file share of digest TOKENS 0.647; prefix in digest from same file 66%, other file 7%,
+absent 27%; SU empty for 47% (small source files have no same-file functions outside the window) → SU/DU comparison is
+reported on the both-non-empty subset. Jobs: 1342155 build (CPU) → 1342156 array [su, du] on adopted head → 1342157 analyze.
+Provenance build 1342155 COMPLETED: 103,397 functions / 390 binaries. Same-file share of the 40 digest tokens the adopted head
+sees: 0.651. Prefix (first GT sub-token) in the ±10 digest: from a same-file neighbour 22,634 (21.9%), from another file
+only 3,573 (3.5%), absent 77,190 (74.6%). SU (same-file outside ±10) available for 51.1% of functions (48.9% empty);
+DU available for 97.6%. Arms 1342156 [su, du] running on the adopted head; analysis 1342157 queued.
+PROVENANCE ANALYSIS (1342156/1342157; subset = 103,397 scored test fns with source-file labels, 390 bins, 27 pkgs; absolute
+levels below the full tier because the subset is FT-heavy):
+T1 F1 fn/pkg on the subset — trained heads: none 0.1497/0.296, address 0.1837/0.331, callgraph 0.1877/0.326, random 0.1626/0.317,
+  union 0.1923/0.332; inference arms on the adopted head: random 0.1583/0.297, callgraph-swap 0.1695/0.300,
+  SAME-UNIT-outside-window (SU) 0.1619/0.290, DIFFERENT-UNIT (DU) 0.1542/0.280.
+  Both-non-empty subset (n=51,944): none 0.1746 | address 0.2132 | SU 0.2067 | callgraph-swap 0.1975 | random 0.1822 | DU 0.1774.
+  Bootstrap (24 pkgs): SU − DU +0.047 [+0.017, +0.076] 20/24; address − SU +0.012 [−0.000, +0.024] 18/24; SU − random +0.035
+  [+0.008, +0.066]; DU − random −0.011 [−0.027, +0.003].
+T2 Δ(address − none) by same-file share of the WINDOW functions: 0 → +0.029 (n 3,038), (0,0.5) +0.027 (28,283), [0.5,1) +0.037
+  (44,243), 1 → +0.038 (27,833); by same-file share of the digest TOKENS: 0 → +0.008 (25,910), (0,0.5) +0.035 (18,144),
+  [0.5,1) +0.049 (21,384), 1 → +0.043 (37,959).
+T3 prefix recall / rest-of-name F1: none 0.143/0.128 → address 0.183/0.154 (Δ +0.040 / +0.027); random 0.160/0.132; SU
+  0.160/0.137; DU 0.154/0.130.
+T4 Δ(address − none) by where the GT prefix in the digest came from: same file +0.077 (n 22,634; 0.332→0.409), other file
+  +0.085 (n 3,573; 0.141→0.226), absent +0.019 (n 77,190; 0.097→0.116).
+Reading: same-unit functions OUTSIDE the window recover most of the address gain (SU ≈ address, borderline −0.012 pkg);
+different-unit functions ≈ random; the gain is ~5× larger when the digest carries same-file tokens and concentrates on
+functions whose prefix is in the digest (Δ ≈ +0.08 vs +0.02), regardless of which file supplied it — i.e. module (compilation-
+unit) vocabulary, chiefly the naming prefix, explains the benefit; adjacency matters only as the mechanism that makes
+same-unit functions reachable. Files: results/dualhead_v2/context_study/{provenance_analysis.json, sens_lineagebench_su/du.json}.
+
+## 2026-09-26 — Follow-up plan (`hydra_fse_source_locality_followup_plan.md`): matched-population mechanism study
+Source-file labels (addr2line on unstripped builds) now cover train 788/956 binaries (178,523/190,151 rows), val 92/104
+(4,056/10,617 rows), test 390/611 (103,415 rows): results/ctx_layout/files_map_{train,val,test}.json.
+Matched population (plan §12–§13): functions whose source file has ≥1 other function outside ±10 AND ≥1 different-file
+function outside ±10; both conditions get the SAME n = min(20, |SFO pool|, |DFF pool|) (val: n mean 10.6, median 9, n=20
+for 26%); val matched rows 2,146 (of 4,056 labelled). Four heads trained on IDENTICAL matched train rows with the dm recipe:
+NONE-M (masked body only), ADDR-M (±10 window, unchanged), SFO (same file outside ±10), DFF (different file outside ±10).
+Jobs: build 1342605 → trains sfo 1342607 / dff 1342609 / addrm 1342611 / nonem 1342613 → predicts 1342608/10/12/14 →
+samefile_analyze 1342615 (T14 table pkg/fn/prefix/remainder, §22 bootstraps, §16 bins on the matched population).
+prov_extra 1342616 (CPU): token categories same-only/diff-only/both/unknown for digest and GT-matching tokens; prefix-evidence
+coverage (first / any-remaining / all-remaining) per source incl. SU/DU; call-resolution stats (FUN_ refs resolved to retained
+functions; functions with any resolved relation); extraction cost per function (address vs callers/callees); plus rerun of
+provenance_analyze with 5-bin locality table (§16) and descriptive OLS (§17).
+Caveat to report (§12): ADDR-M keeps the full ±10 window (~20 fns) while SFO/DFF are matched to each other at n≈10; the primary
+test is SFO vs DFF; ADDR-M vs SFO is reported with this difference stated.
+prov_extra 1342616 DONE (results/ctx_layout/provenance_extra.json):
+  Digest-token provenance (103,397 labelled test fns, ±10 digest): same-file-only 55.4% | both 9.8% | different-file-only
+  32.8% | unknown 2.1%. GT-MATCHING tokens: same-file-only 64.0% | both 23.1% | different-file-only 12.3% | unknown 0.6%
+  → 87% of the useful tokens have same-file support (65% of all tokens).
+  Prefix-evidence coverage (first GT sub-token present / any remaining / all remaining): ±10 0.359 / 0.326 / 0.052;
+  callers+callees 0.207 / 0.231 / 0.058; random 0.220 / 0.192 / 0.013; union 0.385 / 0.372 / 0.073; SU 0.153 / 0.149 / 0.011
+  and DU 0.257 / 0.200 / 0.010 on the labelled subset INCLUDING empty SU digests (49%) — compare SU/DU only on the matched
+  population (samefile_analyze).
+  Call resolution (610 test bins, 268,178 fns): 1,935,979 FUN_ references, 74.4% resolve to a retained function (the rest
+  point to functions removed by the protocol's dedup/dynsym filter or unresolved); 99.8% of functions contain ≥1 FUN_ ref.
+  Extraction cost (digest construction from decompiled text, decompilation excluded): address 0.172 ms/function,
+  callers+callees 0.212 ms/function (46 s vs 57 s for the whole test tier) — comparable, both negligible vs Ghidra.
+provenance_analyze rerun: 5-bin locality table (window same-file function share → address F1 / none F1 / Δ): 0% (3,038)
+  0.233/0.204/+0.029; 1–25% (14,531) 0.162/0.134/+0.028; 25–50% (21,015) 0.157/0.129/+0.029; 50–75% (23,504)
+  0.176/0.137/+0.039; 75–100% (41,309) 0.206/0.169/+0.036. Descriptive OLS of per-function Δ (R² 0.022, n 103,397):
+  prefix_present +0.028, n_gt_subtoks_present +0.016, same_file_share −0.016, n_same_file +0.001, clang −0.008 → once
+  evidence presence is controlled, same-file share itself adds nothing (mechanism = vocabulary, adjacency = reachability).
+Matched population built (1342605): train 112,408 rows / 788 bins (n_ctx mean 15.2, median 20; 59% full 20; SFO empty 9.2%,
+  DFF empty 3.9%), val 2,146, test 68,624 / 390 bins (n mean 14.3; SFO empty 23.6%, DFF empty 11.4%). Trains 1342607/09/11/13 running.
+Matched-population heads TRAINED (2026-09-26 ~07:00 ET; 112,408 matched train rows each): FULL matched val (2,146 rows, small
+and reuse-heavy — arbitrates nothing below ~0.01): NONE-M 0.2499 (FT 0.2371, NCT 0.3879) | SFO 0.2444 (0.2304 / 0.3948) |
+DFF 0.2464 (0.2334 / 0.3868) | ADDR-M 0.2563 (0.2421 / 0.4094). Predicts 1342608/10/12/14 running on 68,624 matched test
+rows; analysis 1342615 queued. Punstrip heads at step 30k/35.4k: none 0.4261, random 0.4385, callgraph 0.4409, union 0.4901
+(val_sub; P3 final 0.4876).
+MATCHED-POPULATION MECHANISM STUDY — TEST (68,624 matched fns, 223 binaries, 24 packages; four heads trained on the SAME
+112,408 matched rows; jobs 1342607–1342615; results/ctx_layout/samefile_analysis.json):
+  | head | pkg F1 | fn F1 | prefix recall | remainder F1 |
+  | NONE-M (no context)              | 0.2444 | 0.1459 | 0.1372 | 0.1292 |
+  | DFF (different file, outside ±10)| 0.2540 | 0.1481 | 0.1370 | 0.1314 |
+  | SFO (same file, outside ±10)     | 0.2512 | 0.1614 | 0.1532 | 0.1416 |
+  | ADDR-M (±10 window)              | 0.2688 | 0.1659 | 0.1612 | 0.1433 |
+  Package-level paired bootstrap (24 pkgs): SFO−DFF −0.003 [−0.022, +0.018] n.s.; ADDR−SFO +0.018 [+0.002, +0.032]; ADDR−DFF
+  +0.015 [+0.003, +0.027]; SFO−NONE +0.007 [−0.011, +0.026] n.s.; DFF−NONE +0.010 [−0.000, +0.020]; ADDR−NONE +0.024 [+0.013, +0.035].
+  Function-level, binary-cluster bootstrap (223 binaries): SFO−DFF +0.0133 [+0.0071, +0.0194]; ADDR−SFO +0.0045 [+0.0007, +0.0090];
+  ADDR−DFF +0.0178 [+0.0111, +0.0254]; SFO−NONE +0.0154 [+0.0094, +0.0214]; DFF−NONE +0.0021 [−0.0019, +0.0069] n.s.;
+  ADDR−NONE +0.0199 [+0.0127, +0.0281].
+  By matched context size n_ctx (SFO/DFF get n functions; ADDR-M always the full window): n=20 (35,747 fns): none 0.1534 |
+  dff 0.1563 | sfo 0.1744 | addr 0.1744 → SFO == ADDRESS when size-matched; n 10–19 (12,537): 0.1488 / 0.1465 / 0.1534 / 0.1619;
+  n 1–9 (20,340): 0.1311 / 0.1344 / 0.1434 / 0.1532.
+  Locality bins on the matched population (ADDR-M vs NONE-M, by same-file share of the ±10 window): 0% (999) 0.073 vs 0.102
+  → Δ −0.029; 1–25% (3,308) −0.022; 25–50% (7,222) +0.016; 50–75% (17,792) +0.023; 75–100% (39,303) +0.024.
+READING (plan §15): function-level = OUTCOME B — same-file-out ≈ address (equal at n=20) > different-file ≈ no context;
+different-file context from the same binary adds nothing when trained on it. Package-level CIs (24 packages) are too wide to
+separate SFO from DFF. Address context HURTS when the window has no same-file function (Δ −0.02…−0.03) and helps +0.02 when
+≥25% is same-file → the "when it helps / when it fails" statement for the paper. Caveat: ADDR-M has 20 context fns while
+SFO/DFF have n=min(20, pools) (median 20, mean 14); the n=20 stratum is the size-fair comparison.
+
+## 2026-09-26 — Punstrip trained context comparison COMPLETE (jobs 1340917–1340924; punstrip/data_ctx/punstrip_ctx_*.json)
+TEST (23,873 fns, 451 binaries, 174 packages; our canonical sub-token scorer; all heads = P3 recipe on Punstrip-train):
+  | head | val F1 | test fn | test pkg | EM |
+  | P0 none (masked body only)            | 0.4313 | 0.3726 | 0.5844 | 13.4% |
+  | P1 random 20, window-excluded, seed 1 | 0.4412 | 0.3934 | 0.5925 | 14.0% |
+  | P2 callers + callees                  | 0.4443 | 0.3862 | 0.6206 | 12.9% |
+  | P3 ±10 address (existing)             | 0.4901 | 0.4013 | 0.6012 | 14.2% |
+  | P4 address ∪ callers/callees          | 0.4896 | 0.4087 | 0.6036 | 14.3% |
+Package-level paired bootstrap (174 pkgs): P3−P1 +0.009 [+0.003, +0.015] (71/174 higher); P2−P1 +0.028 [+0.019, +0.037]
+(117/174); P3−P2 −0.019 [−0.029, −0.010] (56/174) — callgraph ABOVE address at package level, address above callgraph at
+function level (+0.015); P4−P3 +0.002 [−0.003, +0.007] n.s.; P4−P2 −0.017 [−0.027, −0.007]; P3−P0 +0.017 [+0.009, +0.025];
+P1−P0 +0.008 [+0.001, +0.015]. Function-level Δ: P3−P0 +0.029, P1−P0 +0.021, P2−P0 +0.014, P4−P0 +0.036.
+Complementarity P2/P3: same prediction 29.6% (test), both exact 21.9% of P3's 24.5% / P2's 24.9%; oracle max 0.4521 (+0.051);
+max-confidence pick: val 0.4956 (+0.006), test 0.4125 fn / 0.6343 pkg (+0.011 / +0.033), P2 chosen 43.7%.
+READING (continuation plan §15): local context > no context on both corpora (Q1 yes); local > random holds for address (+0.009
+pkg, +0.008 fn) and callgraph (+0.028 pkg) but random retains most of the function-level gain on Punstrip (small Debian
+binaries: random functions are same-file 34% of the time); address ≈ callgraph in aggregate with opposite signs at the two
+levels (callgraph wins on many small packages, address on function-weighted mass) (Q3 partly); per-function complementarity
+reproduces (Q4 yes: 30% agreement, oracle +0.05, pick +0.011/+0.033); union adds little over the better single source (Q5 yes);
+confidence is a usable selection signal (Q6 yes). Callgraph digests empty for 47% of Punstrip functions (stated).
+
+## 2026-09-26 — Caller/callee refinement plan (`hydra_caller_callee_refinement_plan.md`): §10 strata + B1–B4 launched
+§10 stratified error analysis of B0 (flat callers+callees head, test 268,136 fns; results/ctx_layout/b0_strata.json;
+mean 3.1 callers / 3.1 callees / 15.9 digest tokens; address and none heads as references):
+  | stratum | n (share) | B0 fn / pkg / EM | address fn | none fn |
+  | empty digest      | 71,500 (26.7%) | 0.151 / 0.350 / 4.3% | 0.174 | 0.147 |
+  | non-empty digest  | 196,636 (73.3%)| 0.237 / 0.416 / 6.8% | 0.226 | 0.199 |
+  | neither relation  | 23,034 (8.6%)  | 0.304 / 0.393 / 10.0%| 0.335 | 0.299 |
+  | caller only       | 50,206 (18.7%) | 0.213 / 0.382 / 8.2% | 0.214 | 0.182 |
+  | callee only       | 35,838 (13.4%) | 0.230 / 0.483 / 7.7% | 0.230 | 0.205 |
+  | both              | 159,058 (59.3%)| 0.197 / 0.398 / 4.6% | 0.190 | 0.165 |
+  | 1 neighbour       | 42,925 (16.0%) | 0.230 / 0.390 / 9.2% | 0.234 | 0.198 |
+  | 2–3 neighbours    | 71,105 (26.5%) | 0.218 / 0.389 / 6.5% | 0.217 | 0.191 |
+  | 4+ neighbours     | 131,072 (48.9%)| 0.190 / 0.451 / 4.3% | 0.182 | 0.158 |
+Reading: B0's deficit vs address sits entirely in the empty-digest stratum (−0.023 on 27% of functions, where B0 ≈ none);
+with a non-empty digest B0 beats address (+0.010), most on 4+ neighbours (+0.008). 18% of empties have ≥1 resolved
+neighbour without evidence tokens (27% empty vs 8.6% no relation) → B3 signatures target exactly that gap.
+Variants built by scripts/ctx_checks/cg_variants_build.py: b1_role (B0 ranking, tokens grouped callees:/callers:/both:),
+b2_bal (20+20 quotas, no fill), b3_sig (per-neighbour IDF-ranked signature: strings + API + normalised code tokens
+[keywords, non-Ghidra identifiers, constant classes zero/one/pow2/small/const/large], k = max(3, 40//n), ≤40 total,
+"callee: … | caller: …"), b4_typed (b3 with api:/str:/code: segments; api/str tokens removed from code). IDF cache over
+190,151 train functions (25,377 tokens). Smoke (8 val bins): empties 10.9% for all four = functions with no relation;
+mean tokens b1 17.5 / b2 12.7 / b3 26.5 / b4 21.5. Prefix "/* call context: … */".
+Jobs: 1343979 build (+strata) → trains b1 1343980 / b2 1343982 / b3 1343984 / b4 1343986 (dm recipe, ~6.5 h) → predicts
+1343981/83/85/87 (val+test). Selection on validation per plan §12; Punstrip confirmation of the winner after.
+Validation resolution (binary-cluster bootstrap on head differences, LineageBench): val (104 bins) half-width ≈ ±0.005–0.007 fn F1;
+test (610 bins) ±0.001–0.003. Val: address−callgraph +0.002 [−0.006,+0.008]; union−address +0.002 [−0.003,+0.007];
+union−callgraph +0.003 [−0.002,+0.008]; address−random +0.011 [+0.006,+0.015]; callgraph−random +0.009 [+0.004,+0.016].
+Test: −0.001 [−0.004,+0.001]; +0.004 [+0.003,+0.005]; +0.003 [+0.001,+0.005]; +0.020; +0.021.
+SELECTION RULE for B1–B4 (declared before results): validation function-level F1; differences within ±0.006 = tie; ties broken
+by non-empty-context rate, then simplicity; package-level val (10 pkgs) not used; test confirmed once.
+cg_build 1343979 COMPLETED: all four variants, train 190,133 / val 10,617 / test 268,136 rows. Digest stats (test): B1 role
+empty 26.7%, mean 15.9 tokens; B2 balanced empty 26.7%, mean 12.2; B3 signatures empty 8.6% (= no resolved relation), mean
+27.5; B4 typed empty 8.6%, mean 16.8. Relation mix (test): neither 8.6%, caller-only 18.7%, callee-only 13.4%, both 59.3%.
+Trainings 1343980/82/84/86 started ~14:35 ET (all four running).
+Revision-instruction §27 bootstrap (LineageBench test, 50 pkgs, 10k): random − none +0.0206 [+0.0121, +0.0293], random higher in
+42/50 (fn +0.0074) → SIGNIFICANT; also callgraph − none +0.0345 [+0.0250, +0.0442] 43/50; address − none +0.0315 [+0.0224,
++0.0407] 43/50; address − random +0.0109 [+0.0024, +0.0194]; callgraph − random +0.0139 [+0.0049, +0.0227]. Hierarchy
+target-only < generic same-binary < structurally related holds on both corpora at package level.
+B1–B4 TRAINED (2026-09-26 ~21:00 ET). FULL validation (10,617 rows; val resolution ±0.006): B0 flat callers+callees 0.2152
+(FT 0.1609, NCT 0.6928) | B1 role markers 0.2207 (0.1669 / 0.6935) | B2 balanced 20+20 0.2239 (0.1711 / 0.6878) | B3 signatures
+0.2243 (0.1697 / 0.7042) | B4 typed signatures 0.2153 (0.1614 / 0.6892) | reference address 0.2180 (0.1661 / 0.6744).
+Pre-declared rule: B2 and B3 tie on val (+0.009 over B0, above the noise band; Δ 0.0004 between them) → tie broken by
+non-empty-context rate: B3 8.6% empty vs B2 26.7% → PROVISIONAL SELECTION = B3 (per-neighbour semantic signatures); B1
++0.006 borderline; B4 = B0. Scoring jobs 1343981/83/85/87 running (val+test); test confirmed once.
+B1–B4 TEST (2026-09-26 ~23:15 ET; 268,136 fns, 50 pkgs; results/ctx_layout/cg_variants_analysis.json):
+  | head | val | test fn | test pkg | EM | FT | NCT | seen | novel | non-empty ctx |
+  | none                    | 0.200  | 0.1852 | 0.3684 | 5.4% |        |        |        |        | –     |
+  | address                 | 0.2180 | 0.2125 | 0.4000 | 5.9% | 0.1444 | 0.5530 | 0.6659 | 0.1478 | 93.9% |
+  | B0 flat callers+callees | 0.2152 | 0.2138 | 0.4030 | 6.1% | 0.1451 | 0.5578 | 0.6795 | 0.1474 | 73.3% |
+  | B1 role markers         | 0.2207 | 0.2126 | 0.4038 | 6.0% | 0.1440 | 0.5558 | 0.6777 | 0.1462 | 78.7% |
+  | B2 balanced 20+20       | 0.2239 | 0.2186 | 0.4027 | 6.0% | 0.1513 | 0.5556 | 0.6773 | 0.1532 | 78.7% |
+  | B3 signatures           | 0.2243 | 0.2138 | 0.4027 | 6.1% | 0.1459 | 0.5537 | 0.6782 | 0.1476 | 93.2% |
+  | B4 typed signatures     | 0.2153 | 0.2105 | 0.3986 | 6.1% | 0.1418 | 0.5543 | 0.6774 | 0.1439 | 93.2% |
+Package-level paired bootstrap (50 pkgs) vs B0: B3 −0.000 [−0.006, +0.007] 21/50; B2 −0.000 [−0.005, +0.004] 19/50; B1 +0.001
+[−0.004, +0.006] 22/50; B4 −0.004 [−0.010, +0.002] 19/50. Binary-cluster fn bootstrap vs B0: B3 +0.000 [−0.002, +0.002];
+B2 +0.005 [+0.003, +0.007]; B1 −0.001 [−0.002, −0.001]; B4 −0.003 [−0.005, −0.002]. B3 − address pkg +0.003 [−0.007, +0.012];
+B3 − none +0.034 [+0.025, +0.044]. Strata (fn): B0-empty-digest functions (71,500): none 0.147 | address 0.174 | B0 0.151 |
+B3 0.152 | B2 0.150 → the signature tokens fill the digest but add no accuracy; with B0 non-empty digests (196,636): B0 0.237,
+B2 0.243, B3 0.236, address 0.226. "both" relation stratum: B2 0.206 vs B0 0.197.
+VERDICT vs plan §16: no variant improves B0 reliably at package level (all CIs include 0); B2 gives +0.005 fn (significant,
+binary-cluster) concentrated on functions with both callers and callees; B3's coverage gain (73%→93%) yields no F1 gain; the
+provisional val selection (B3) does not transfer. Plan §16 → retain the existing caller/callee construction; no Punstrip
+confirmation or full rerun warranted on this evidence. Recorded as a negative result (representation refinements ≤ +0.005 fn).
+
+## 2026-09-28 — Pre-writing audit of all paper numbers (jobs 1350802, 1350831; user request)
+Independent scorer + val-only router/regressor refit + kNN top-1 recomputation + split/ELF/dedup/name-in-input checks. Report:
+results/dualhead_v2/audit_20260928/AUDIT_REPORT.md (raw JSON alongside). PASS: tier disjointness (0 pkg/bin overlap, 27 FT/23 RHT),
+0 .symtab / 0 dynsym hits on 60 sampled binaries, kNN index = train tier only (top-1 reproduced 99.5%), G 0.2125/0.4000, R 0.1382/0.4194,
+oracle 0.2551/0.5051, routed 0.2355–0.2365 over 5 seeds, seen-EM SymGen 6.9% vs R 81.5%, callgraph 0.2138/0.4030, Punstrip tiers clean.
+FIX: Table 7 none row 0.185/0.368 (was 0.184/0.360); binary counts 997/611 are pre-dedup (956/610 scored); baselines on common
+268,136 keys SymGen 0.1445/0.194/2.9% (FT pkg 0.142, RHT pkg 0.255), BLens 0.060/0.175/1.4%; selective F1@5% 0.93–0.95 (mean 0.94),
+ECE 0.026–0.032; retrieval embeddings come from modctx_v1 (raw targets) while gen head is modctx_dm_v1 → "single model" wording.
+DISCLOSE: 3.1% of LB test fns contain own name in body (2.9% string literals) → gen F1 0.73 there, 25% of its EMs; Punstrip 9.9%
+(7.1% string literals), 33.7% of Punstrip test names occur in its train split.
+
+## 2026-09-28 — FINAL SYSTEM RERUN with the caller/callee head (v4.2 paper numbers)
+Retrieval index re-embedded with checkpoints a4_codet5p220m_ctxcallgraph_dm_v1 (LB) / a4_punstrip_ctxcallgraph_v1 (Punstrip) over the caller/callee
+inputs (one model = both heads). GPU queue (account/gpu) estimated Sep 30–Oct 5 → ran 31 shard jobs on course_gpu (account
+course-account, qos course; embed_shard.py + merge_knn.py; a4_predict per shard dir), then CPU: final_system_tables.py (job 1351874),
+punstrip_system → punstrip_score → strata → abstain (1351971, 1351980). Results: results/dualhead_v2/final_cg/.
+LineageBench (268,136 common keys): G 0.2138/0.4030/EM 6.1%; R 0.1400/0.4184/10.4% (seen EM 83.2%); routed 0.2372/0.4697/11.0% (5 seeds ±0.0004;
+FT 0.146/0.162, RST 0.696/0.831); oracle 0.2546/0.5009; boot routed−SymGen +0.276 [0.191,0.362], −BLens +0.295, −G +0.067, −R +0.051; router 15.1%→R,
+true-seen flag +0.001, unweighted 96%→R 0.165, no-sim −0.026; selective F1@5 0.978 (0.976–0.982) @10 0.921 @20 0.737, ECE 0.032, corr 0.76;
+compilers paired GCC 0.419/0.449 vs Clang 0.361/0.454; cvs 0.385/27.0% (top10 0.975/91.8%), lighttpd 0.176, nginx118 0.964/90.2%; name-in-body 3.0%.
+Punstrip (22,926 keys, BLens evaluator): system full 0.513 / strict 0.424 (address system 0.549/0.467); ours micro 0.436 / pkg 0.649 (0.447/0.626);
+G 0.483/0.407, R 0.358/0.202; abstention 27.4% → 0.524/0.427; tcpreplay 0.764/60.2% EM, CVE fns exact (conf 0.999), 61% name-in-string, rest 0.403/7.7%.
+Paper v4.2 pushed ([anonymised] main): running example json_array_get (jansson O2), Fig 2 + Alg 1 callers/callees, Tables 1,2,5,7,8,9,10 + all RQ text.
+
+## 2026-09-29 — Repaired pretraining ablation (random init + caller/callee context + canonical targets), job 1353684 (account gpu, full A100, fp32 bs4x8, 3 ep, 11.2 h)
+Tag a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1; preds results/a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1_pred/test_preds.tsv. Full val F1 0.0829
+(FT 0.059 / RST 0.297; best val-sub 0.0869 @16000). TEST (268,136): fn F1 0.0696 / pkg 0.1547 / EM 0.69% / FT 0.036 (pkg 0.060) / RST 0.240 (pkg 0.265) /
+seen 0.299 / novel 0.037; top prediction 2.0% (uniqueness 0.038). Adopted pretrained head: 0.216 val / 0.2138 / 0.4030 → 67% relative reduction. Replaces the
+address-context scratch row (0.079/0.069/0.159) in Table 7; RQ3 text updated (paper v4.3g). MIG-slice duplicate 1353683 cancelled; earlier bs2/bs4 attempts OOM'd on 10 GB slices.
