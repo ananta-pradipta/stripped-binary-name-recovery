@@ -5317,3 +5317,22 @@ FIX: Table 7 none row 0.185/0.368 (was 0.184/0.360); binary counts 997/611 are p
 ECE 0.026–0.032; retrieval embeddings come from modctx_v1 (raw targets) while gen head is modctx_dm_v1 → "single model" wording.
 DISCLOSE: 3.1% of LB test fns contain own name in body (2.9% string literals) → gen F1 0.73 there, 25% of its EMs; Punstrip 9.9%
 (7.1% string literals), 33.7% of Punstrip test names occur in its train split.
+
+## 2026-09-28 — FINAL SYSTEM RERUN with the caller/callee head (v4.2 paper numbers)
+Retrieval index re-embedded with checkpoints a4_codet5p220m_ctxcallgraph_dm_v1 (LB) / a4_punstrip_ctxcallgraph_v1 (Punstrip) over the caller/callee
+inputs (one model = both heads). GPU queue (hz79/gpu) estimated Sep 30–Oct 5 → ran 31 shard jobs on course_gpu (account
+2026-spring-cs-785-hz79-adp232, qos course; embed_shard.py + merge_knn.py; a4_predict per shard dir), then CPU: final_system_tables.py (job 1351874),
+punstrip_system → punstrip_score → strata → abstain (1351971, 1351980). Results: results/dualhead_v2/final_cg/.
+LineageBench (268,136 common keys): G 0.2138/0.4030/EM 6.1%; R 0.1400/0.4184/10.4% (seen EM 83.2%); routed 0.2372/0.4697/11.0% (5 seeds ±0.0004;
+FT 0.146/0.162, RST 0.696/0.831); oracle 0.2546/0.5009; boot routed−SymGen +0.276 [0.191,0.362], −BLens +0.295, −G +0.067, −R +0.051; router 15.1%→R,
+true-seen flag +0.001, unweighted 96%→R 0.165, no-sim −0.026; selective F1@5 0.978 (0.976–0.982) @10 0.921 @20 0.737, ECE 0.032, corr 0.76;
+compilers paired GCC 0.419/0.449 vs Clang 0.361/0.454; cvs 0.385/27.0% (top10 0.975/91.8%), lighttpd 0.176, nginx118 0.964/90.2%; name-in-body 3.0%.
+Punstrip (22,926 keys, BLens evaluator): system full 0.513 / strict 0.424 (address system 0.549/0.467); ours micro 0.436 / pkg 0.649 (0.447/0.626);
+G 0.483/0.407, R 0.358/0.202; abstention 27.4% → 0.524/0.427; tcpreplay 0.764/60.2% EM, CVE fns exact (conf 0.999), 61% name-in-string, rest 0.403/7.7%.
+Paper v4.2 pushed (NJIT main): running example json_array_get (jansson O2), Fig 2 + Alg 1 callers/callees, Tables 1,2,5,7,8,9,10 + all RQ text.
+
+## 2026-09-29 — Repaired pretraining ablation (random init + caller/callee context + canonical targets), job 1353684 (hz79 gpu, full A100, fp32 bs4x8, 3 ep, 11.2 h)
+Tag a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1; preds results/a4_codet5p220m_ctxcallgraph_dm_scratch_std_v1_pred/test_preds.tsv. Full val F1 0.0829
+(FT 0.059 / RST 0.297; best val-sub 0.0869 @16000). TEST (268,136): fn F1 0.0696 / pkg 0.1547 / EM 0.69% / FT 0.036 (pkg 0.060) / RST 0.240 (pkg 0.265) /
+seen 0.299 / novel 0.037; top prediction 2.0% (uniqueness 0.038). Adopted pretrained head: 0.216 val / 0.2138 / 0.4030 → 67% relative reduction. Replaces the
+address-context scratch row (0.079/0.069/0.159) in Table 7; RQ3 text updated (paper v4.3g). MIG-slice duplicate 1353683 cancelled; earlier bs2/bs4 attempts OOM'd on 10 GB slices.
