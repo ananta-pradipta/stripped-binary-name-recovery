@@ -11,16 +11,16 @@
 
 ## Abstract
 
-HyDRA recovers function names from stripped x86-64 binaries with **one fine-tuned 220M-parameter code language model serving two heads**. Function name recovery faces two regimes at once: *reused code* (library routines, versions, forks) whose name already exists somewhere, and *genuinely new code* whose name must be composed from evidence. The model's decoder is the **generation head** (composes names), its mean-pooled encoder states drive the **retrieval head** (copies the name of the most similar training function), and a **learned per-function router** picks the head from four confidence features. Every prediction carries a **calibrated abstention score** so an analyst can apply only the names above a chosen confidence. Each function is presented as its masked Ghidra decompilation plus a **binary-neighbourhood context**: string literals and library-call identifiers of the functions adjacent to it in the address space.
+HyDRA recovers function names from stripped x86-64 binaries with **one fine-tuned 220M-parameter code language model serving two heads**. Function name recovery faces two transfer settings at once: *reused code* (library routines, versions, forks) whose name already exists somewhere, and *genuinely new code* whose name must be composed from evidence. The model's decoder is the **generation head** (composes names), its mean-pooled encoder states drive the **retrieval head** (copies the name of the most similar training function), and a **learned per-function router** picks the head from four confidence features. Every prediction carries a **calibrated abstention score** so an analyst can apply only the names above a chosen confidence. Each function is presented as its masked Ghidra decompilation plus a **caller/callee context**: string literals and library-call identifiers of the functions adjacent to it in the address space.
 
-Because published evaluations of this task leak (on a 300K-function corpus split at the binary level, 89.5% of test functions are token-identical to a training function and 97% of test names occur in training), the repository also releases **LineageBench**, a lineage-aware evaluation protocol that uses package families to build two explicit transfer settings (family-disjoint far transfer, and reuse-heavy transfer in which related software is intentionally kept in training), deduplicates test bodies against training, excludes linker-visible names, and reports by transfer regime and name category, and applies it to the public **Punstrip** benchmark.
+Because published evaluations of this task leak (on a 300K-function corpus split at the binary level, 89.5% of test functions are token-identical to a training function and 97% of test names occur in training), the repository also releases **LineageBench**, a lineage-aware evaluation protocol that uses package families to build two explicit transfer settings (family-disjoint far transfer, and related-software transfer in which related software is intentionally kept in training), deduplicates test bodies against training, excludes linker-visible names, and reports by transfer transfer setting and name category, and applies it to the public **Punstrip** benchmark.
 
 **Key results (220M parameters):**
-- **LineageBench test tier (268,178 functions, 50 held-out packages):** 0.472 package-level / 0.237 function-level sub-token F1, vs. SymGen-34B 0.196 / 0.145 and BLens 0.171 / 0.059 trained on the same data.
-  - **Far transfer (FT, 27 packages):** 0.169 package-level / 0.145 function-level F1 (SymGen-34B 0.144 / 0.118, BLens 0.021 / 0.013)
-  - **Reuse-heavy transfer (RHT, 23 packages):** 0.828 package-level / 0.693 function-level F1 (SymGen-34B 0.257 / 0.276, BLens 0.346 / 0.287)
-- **Punstrip (public cross-project split, BLens's own evaluator):** 0.549 full / 0.467 strict, vs. published BLens 0.461 / 0.293 and SymGen-34B trained on Punstrip 0.435 / 0.395.
-- **Selective prediction:** 0.95 F1 on the 5% of functions ranked most confident, 0.90 at 10%, 0.72 at 20% (ECE 0.036).
+- **LineageBench test tier (268,178 functions, 50 held-out packages):** 0.470 package-level / 0.237 function-level sub-token F1, vs. SymGen-34B 0.194 / 0.144 and BLens 0.175 / 0.060 trained on the same data.
+  - **Far transfer (FT, 27 packages):** 0.162 package-level / 0.145 function-level F1 (SymGen-34B 0.142 / 0.118, BLens 0.024 / 0.014)
+  - **Related-software transfer (RST, 23 packages):** 0.831 package-level / 0.696 function-level F1 (SymGen-34B 0.255 / 0.276, BLens 0.353 / 0.289)
+- **Punstrip (public cross-project split, BLens's own evaluator):** 0.512 full / 0.424 strict, vs. published BLens 0.461 / 0.293 and SymGen-34B trained on Punstrip 0.435 / 0.395.
+- **Selective naming:** 0.98 F1 on the 5% of functions ranked most confident, 0.92 at 10%, 0.74 at 20% (ECE 0.03).
 - **Efficiency:** 155x fewer parameters and ~95x faster per-function inference than the 34B baseline; 6.5 h fine-tuning on one A100-40GB.
 
 ---
@@ -33,7 +33,7 @@ Stripped binary
     v
 Input construction (Ghidra headless)
   • decompile function f, replace every FUN_xxxx placeholder with [MASK]
-  • binary-neighbourhood context: up to 40 identifier tokens (strings + library calls) mined from the
+  • caller/callee context: up to 40 identifier tokens (strings + library calls) mined from the
     ±10 address-adjacent functions, ranked by how many neighbours contain them, prepended as a C comment
     x_f = Digest(neighbours) || Mask(Decompile(f))
     |
@@ -62,13 +62,13 @@ Abstention alpha(z, rho): regressor -> expected F1 q_hat of the routed name
 
 | Finding | Evidence |
 |---|---|
-| Lookup and composition are different mechanisms | Retrieval is exact on seen names (81.8% EM) and structurally silent on novel ones (0.1%); the 34B generative model reaches 6.9% EM on the same seen names. Unified designs (retrieval-augmented decoding, retrieve-and-edit, logit fusion, re-ranking) all lost to routing. |
-| One fine-tuned model serves both heads | The generation model's own encoder out-retrieves a separately trained contrastive graph encoder (0.138 vs. 0.127 F1; seen-category EM 0.816 vs. 0.708). |
-| The name's evidence is often outside the function | 66% of novel-name functions carry none of their name's sub-tokens in their own body; 65% have one in the ±10 address neighbours, 42% the naming prefix. The digest lifts the head by +0.025 F1 and first puts the 220M head above the 34B model on novel names. |
-| Routing needs weighting, not a particular learner | An unweighted router collapses to 92% retrieval; weighted by \|F1_R - F1_G\|, MLP, gradient-boosted trees, random forest, SVM and a depth-3 tree all land within 0.002. |
-| Pretrained code prior is most of the payload | CodeT5+ from random initialisation reaches 0.069 F1 with collapsed outputs; the public checkpoint reaches 0.213. |
+| Lookup and composition are different mechanisms | Retrieval is exact on seen names (83.2% EM) and structurally silent on novel ones (0.1%); the 34B generative model reaches 6.9% EM on the same seen names. Unified designs (retrieval-augmented decoding, retrieve-and-edit, logit fusion, re-ranking) all lost to routing. |
+| One fine-tuned model serves both heads | The generation model's own encoder out-retrieves a separately trained contrastive graph encoder (0.140 vs. 0.127 F1; seen-category EM 0.832 vs. 0.708). |
+| The name's evidence is often outside the function | 66% of novel-name functions carry none of their name's sub-tokens in their own body; the strings and named library calls of the direct callers and callees supply naming evidence the target lacks, and caller/callee context adds 0.029 F1 to the generation head (0.185 → 0.214; package-level 0.368 → 0.403). |
+| Routing needs weighting, not a particular learner | An unweighted router collapses to 96% retrieval; weighted by \|F1_R - F1_G\|, MLP, gradient-boosted trees, random forest, SVM and a depth-3 tree all land within 0.002. |
+| Pretrained code prior is most of the payload | CodeT5+ from random initialisation with the same data, caller/callee context and schedule reaches 0.070 function-level / 0.155 package-level F1 (most frequent output 2.0% of predictions); the public checkpoint reaches 0.214 / 0.403. |
 | Published evaluations measure recognition | A 32M graph-encoder system scores 0.738 F1 on a binary-level split and 0.086 on the family-disjoint, deduplicated re-split of the same data. |
-| Baselines' F1 is precision bought with abstention | On Punstrip under BLens's evaluator: BLens P 0.656 / R 0.355 (abstains on 46%), HyDRA P 0.557 / R 0.542 (names every function). |
+| Baselines' F1 is precision bought with abstention | On Punstrip under BLens's evaluator: BLens P 0.656 / R 0.355 (abstains on 46%), HyDRA P 0.514 / R 0.511 (names every function). |
 
 ---
 
@@ -77,10 +77,13 @@ Abstention alpha(z, rho): regressor -> expected F1 q_hat of the routed name
 ```
 stripped-binary-name-recovery/
 ├── scripts/
-│   ├── design_split_v2.py           # LineageBench: package families, tiers, regimes -> data/split_v2.json
-│   ├── export_baseline_protocol.py  # Protocol tier records (binary, address, name, regime, category, flags)
+│   ├── design_split_v2.py           # LineageBench: package families, tiers, transfer settings -> data/split_v2.json
+│   ├── export_baseline_protocol.py  # Protocol tier records (binary, address, name, transfer setting, category, flags)
 │   ├── build_corpus_manifest.py     # Corpus manifest (binaries, packages, compilers, optimisation levels)
-│   ├── a4_build_modctx_dm.py        # HyDRA inputs: masked Ghidra text + binary-neighbourhood context (canonical targets)
+│   ├── ctx_checks/a4_build_ctxvar.py # HyDRA inputs: masked Ghidra text + caller/callee context (--mode callgraph; canonical targets)
+│   ├── ctx_checks/final_system_tables.py # Every LineageBench number of the final system from the prediction dumps
+│   ├── ctx_checks/embed_shard.py, merge_knn.py # Retrieval index: sharded encoder embeddings + top-2 cosine k-NN
+│   ├── a4_build_modctx_dm.py        # Address-window context variant (supplementary context-source study)
 │   ├── a4_build_modctx.py           # Digest variants used in the ablations
 │   ├── a4_build_poolctx.py          #   (wider three-tier digest)
 │   ├── a4_build_baptext.py          #   (linearised BAP-IR instead of decompiled text)
@@ -104,8 +107,10 @@ stripped-binary-name-recovery/
 │   ├── training_logs/
 │
 ├── results/
-│   ├── dualhead_v2/                 # LineageBench: per_pkg_single_backbone.json, score_symgen_full*.json,
-│   │                                #   score_pr.json, case_study_*.json, FINAL_TABLES.md, PAPER_NOTES.md
+│   ├── dualhead_v2/final_cg/        # FINAL SYSTEM (caller/callee): final_tables_cg.json, punstrip_*.json, scratch_cg_scores.json,
+│   │                                #   predictions/ (LineageBench + Punstrip prediction dumps of both heads, the routed system and the random-init ablation)
+│   ├── dualhead_v2/audit_20260928/  # Independent re-scoring audit of every paper number
+│   ├── dualhead_v2/                 # Earlier address-window system: per_pkg_single_backbone.json, score_symgen_full*.json, FINAL_TABLES.md
 │   ├── punstrip/                    # Punstrip: score_report_extra_final.json (both scorers), punstrip_strata_v2.json
 │   └── experiment_log.md            # Every number in the paper with the job that produced it
 │
@@ -136,11 +141,11 @@ The scripts refer to the workspace that holds the corpus, Ghidra decompilations 
 ### Full pipeline (headline model)
 
 ```bash
-# 1. LineageBench: families, tiers, deduplication, linker-visible filter, regimes and name categories
+# 1. LineageBench: families, tiers, deduplication, linker-visible filter, transfer settings and name categories
 python3 scripts/design_split_v2.py
 python3 scripts/export_baseline_protocol.py
 
-# 2. Inputs: masked Ghidra decompilation + binary-neighbourhood context for train / val / test
+# 2. Inputs: masked Ghidra decompilation + caller/callee context for train / val / test
 python3 scripts/a4_build_modctx_dm.py --src $WORKSPACE/results/baseline_protocol_v2 --out $WORKSPACE/data/modctx_dm
 
 # 3. Generation head: fine-tune CodeT5+ 220M (3 epochs, lr 5e-5, batch 32, bf16, ~6.5 h on one A100-40GB)
@@ -150,7 +155,7 @@ python3 scripts/a4_predict.py $WORKSPACE/checkpoints/a4_modctx_dm/best --tiers v
 # 4. Retrieval head: embed train / val / test with the fine-tuned encoder; cosine k-NN; s1 and margin
 python3 scripts/c_lmemb_knn.py
 
-# 5. Router + abstention (fit on the validation tier only) and the per-package / regime / category tables
+# 5. Router + abstention (fit on the validation tier only) and the per-package / transfer setting / category tables
 python3 scripts/router3_eval.py --a4 $WORKSPACE/results/a4_modctx_dm/val_test_preds.tsv --out results/dualhead_v2/router.json
 python3 scripts/score_pr.py $WORKSPACE/blens/LORD-inference-logs-test.txt     # P / R / F1 / EM, all systems, identical keys
 ```
@@ -187,20 +192,20 @@ means of the per-package means (two packages hold 44% of the test functions, so 
 
 ### Main results (LineageBench test tier, 268K functions, 50 packages; every system trained on the same tier)
 
-| System | Params | P (fn) | R (fn) | F1 (fn) | F1 (pkg) | EM | FT F1 (fn / pkg) | RHT F1 (fn / pkg) |
+| System | Params | P (fn) | R (fn) | F1 (fn) | F1 (pkg) | EM | FT F1 (fn / pkg) | RST F1 (fn / pkg) |
 |---|---|---|---|---|---|---|---|---|
-| SymGen-34B (CodeLlama + LoRA, authors' pipeline) | 34B | 0.154 | 0.144 | 0.145 | 0.196 | 2.9% | 0.118 / 0.144 | 0.276 / 0.257 |
-| BLens (authors' code, CLAP + PalmTree) | ~200M | 0.077 | 0.054 | 0.059 | 0.171 | 1.2% | 0.013 / 0.021 | 0.287 / 0.346 |
-| HyDRA-G (generation head only) | 220M | 0.226 | 0.209 | 0.213 | 0.400 | 5.9% | 0.144 / 0.167 | 0.553 / 0.674 |
-| HyDRA-R (retrieval head only) | 220M | 0.141 | 0.138 | 0.138 | 0.419 | 10.2% | 0.037 / 0.075 | 0.643 / 0.824 |
-| **HyDRA (routed)** | 220M | **0.249** | **0.234** | **0.237** | **0.472** | 10.7% | **0.145** / **0.169** | **0.693** / **0.828** |
-| HyDRA with oracle head choice (upper bound) | 220M | – | – | 0.255 | 0.505 | – | 0.160 / 0.189 | 0.730 / 0.876 |
+| SymGen-34B (CodeLlama + LoRA, authors' pipeline) | 34B | 0.153 | 0.144 | 0.144 | 0.194 | 2.9% | 0.118 / 0.142 | 0.276 / 0.255 |
+| BLens (authors' code, CLAP + PalmTree) | ~200M | 0.077 | 0.054 | 0.060 | 0.175 | 1.4% | 0.014 / 0.024 | 0.289 / 0.353 |
+| HyDRA-G (generation head only) | 220M | 0.226 | 0.212 | 0.214 | 0.403 | 6.1% | 0.145 / 0.163 | 0.558 / 0.684 |
+| HyDRA-R (retrieval head only) | 220M | 0.143 | 0.140 | 0.140 | 0.418 | 10.4% | 0.039 / 0.071 | 0.646 / 0.826 |
+| **HyDRA (routed)** | 220M | **0.248** | **0.236** | **0.237** | **0.470** | 11.0% | **0.145** / **0.162** | **0.696** / **0.831** |
+| HyDRA with oracle head choice (upper bound) | 220M | – | – | 0.255 | 0.501 | – | 0.160 / 0.184 | 0.728 / 0.873 |
 
-### Context-source study (2026-09-25)
+### Context-source study (supplementary; head-level comparison, 2026-09-25)
 
 Controlled comparison of what feeds the generation head's 40-token context digest (same backbone, recipe and budget;
-only the set of source functions changes), LineageBench test F1 (fn / pkg): none 0.184 / 0.360; 20 random functions
-of the same binary 0.193 / 0.389; ±10 address neighbours (adopted) 0.213 / 0.400; callers + callees 0.214 / 0.403;
+only the set of source functions changes), LineageBench test F1 (fn / pkg): none 0.185 / 0.368; 20 random functions
+of the same binary 0.193 / 0.389; ±10 address neighbours 0.213 / 0.400; callers + callees (adopted) 0.214 / 0.403;
 address ∪ callers/callees 0.217 / 0.405. Address vs callers/callees is a tie (package-level −0.003, 95% CI [−0.011, +0.005]);
 the two heads agree on 12% of names, an oracle choice reaches 0.261, and picking the more confident head gives 0.222.
 64% of the ±10 window lies in the target's source file (8% random; 59% on Debian builds). Full tables, locality, layout
@@ -212,9 +217,9 @@ deltas and raw outputs: `results/dualhead_v2/context_study/`; builders in `scrip
 |---|---|---|---|
 | SymGen-34B | 0.262 / 6.9% | 0.168 / 2.3% | 0.106 / 2.3% |
 | BLens | 0.382 / 10.3% | 0.019 / 0.0% | 0.011 / 0.1% |
-| HyDRA-R | **0.866 / 81.4%** | 0.046 / 0.0% | 0.027 / 0.0% |
-| HyDRA-G | 0.664 / 39.0% | **0.201** / 1.8% | **0.119** / 0.8% |
-| **HyDRA (routed)** | 0.856 / 77.2% | 0.200 / 1.7% | **0.119** / 0.8% |
+| HyDRA-R | **0.875 / 83.2%** | 0.046 / 0.0% | 0.028 / 0.0% |
+| HyDRA-G | 0.677 / 40.6% | **0.197** / 1.9% | **0.121** / 0.8% |
+| **HyDRA (routed)** | 0.869 / 79.8% | 0.196 / 1.8% | **0.120** / 0.8% |
 
 Seen: the name occurs in training. Novel-known: unseen name whose sub-tokens all occur in training names.
 Novel-OOV: at least one sub-token never seen. Retrieval owns the first category, generation the other two; the
@@ -222,22 +227,21 @@ router keeps both.
 
 ### Ablations (test tier F1, fn / pkg)
 
-| Variant | F1 |
+| Variant | F1 (fn / pkg) |
 |---|---|
-| CodeT5+ 220M from random initialisation (same data, digest, schedule) | 0.069 (outputs collapse) |
-| Public checkpoint, masked decompiled text only | 0.188 |
-| + binary-neighbourhood context (±10 neighbours) = HyDRA-G | 0.213 / 0.400 |
-| Linearised BAP-IR instead of decompiled text (decompiler-free) | 0.184 (head), 0.220 (system) |
-| Wider three-tier digest | 0.217 on test, but lower on validation (not adopted) |
-| Second pass feeding predictions back into digests | 0.201 (worse in every category) |
-| Router: unweighted MLP | 0.164 (routes 92% to retrieval) |
-| Router: weighted MLP / GBT / random forest / SVM / depth-3 tree | 0.236–0.237 |
+| CodeT5+ 220M from random initialisation (same data, caller/callee context, schedule) | 0.070 / 0.155 (most frequent output 2.0%) |
+| Public checkpoint, masked decompiled text only | 0.185 / 0.368 |
+| + caller/callee context = HyDRA-G | 0.214 / 0.403 |
+| Linearised BAP-IR instead of decompiled text (decompiler-free) | 0.156 / 0.302 (head) |
+| Retrieval over a separately trained contrastive graph encoder instead of HyDRA-G's encoder | 0.127 / 0.385 (HyDRA-R: 0.140 / 0.418) |
+| Router: unweighted MLP | 0.165 (routes 96% to retrieval) |
+| Router: weighted MLP / GBT / logistic regression | 0.237 / 0.237 / 0.235 |
 
 ### Selective prediction (abstention score, routed system)
 
 | Coverage | 5% | 10% | 20% | 30% | 50% | 100% |
 |---|---|---|---|---|---|---|
-| F1 on covered functions | 0.948 | 0.904 | 0.722 | 0.561 | 0.389 | 0.237 |
+| F1 on covered functions | 0.979 | 0.921 | 0.737 | 0.560 | 0.383 | 0.237 |
 
 Expected calibration error 0.036; correlation between predicted and actual F1 0.74.
 
@@ -264,7 +268,7 @@ to ±0.001 (BLens 0.461 / 0.293, XFL 0.296 / 0.085).
 |---|---|---|---|---|---|
 | cvs (O0) | far transfer | 1,216 | 0.385 / 26.4% | 0.992 / 94.3% | 0.657 / 51.0% |
 | lighttpd (O2) | far transfer | 385 | 0.169 / 0.0% | 0.259 / 0.0% | 0.218 / 0.0% |
-| nginx 1.18 (O2) | reuse-heavy transfer | 397 | 0.950 / 85.9% | 1.000 / 100% | 1.000 / 100% |
+| nginx 1.18 (O2) | related-software transfer | 397 | 0.950 / 85.9% | 1.000 / 100% | 1.000 / 100% |
 
 Debian's shipped `tcpreplay` 4.2.6-1 (Punstrip test, 1,398 functions): the two CVE sites present as functions
 (`dlt_en10mb_encode`, CVE-2018-17974; `get_l2len`, CVE-2018-20553) are named exactly with confidence >= 0.999 in every
@@ -289,9 +293,9 @@ executable that contains them; suite-wide F1 0.752 / EM 59.2%.
   masked, string literals and named library calls, debug name, linker-visible flag.
 - **LineageBench tiers:** 16 package families (>= 35% overlap of names present in < 3 packages); train 59 packages /
   997 binaries, validation 10 / 104 (package-disjoint from both other tiers; coreutils3, csplit2 and cppi are
-  reuse-heavy relative to training by design so the router sees both regimes), test 50 / 611. Train deduplicated to one pair per (body hash, name):
+  reuse-heavy relative to training by design so the router sees both transfer settings), test 50 / 611. Train deduplicated to one pair per (body hash, name):
   434,651 -> 190,151. Validation and test drop bodies that occur in training (-81,988) and linker-visible names (-12,746):
-  test 268,178 functions (27 FT packages, 223K functions; 23 RHT, 45K), validation 10,617.
+  test 268,178 functions (27 FT packages, 223K functions; 23 RST, 45K), validation 10,617.
 - **Punstrip:** the public Debian corpus of XFL / BLens; 10,047 binaries rebuilt from snapshot.debian.org by exact
   symbol-table match; 395K train / 18K val / 23.9K test functions; a second HyDRA trained only on its training split.
 - **Not tracked here (size):** decompilations, embeddings, the 190K-function retrieval index, checkpoints. They are
@@ -303,7 +307,7 @@ executable that contains them; suite-wide F1 0.752 / EM 59.2%.
 
 Join your predictions on `(binary, address)` with the protocol tier records, canonicalise (demangle, split, lower-case)
 and score with `src/evaluation/metrics.py` (`compute_subtoken_f1`, `compute_subtoken_precision_recall`); report
-function-level and package-level means, per regime (FT / RHT) and per name category. Prediction dumps of every system
+function-level and package-level means, per transfer setting (FT / RST) and per name category. Prediction dumps of every system
 in the paper are under `results/`, so a new comparison needs no retraining of the baselines.
 
 ---
