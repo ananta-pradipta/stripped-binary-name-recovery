@@ -5355,3 +5355,15 @@ Local router refit (same recipe, seed 42) reproduces routed fn F1 0.2374 (paper 
    router share to R 0.6% → 27% (d9) → 89% (d10); routed ≥ max(R,G) in every decile (d9: 0.260 vs 0.227/0.190). Finer bins: crossover at s1 ≈ 0.96–0.97.
    Within seen names R>G from decile 2 up; within novel names G>R everywhere. 2D grid: at s1≥0.95, c_gen≥0.8 R 0.833 ≈ G 0.846 (router 66% R);
    c_gen 0.2–0.5 R 0.269 vs G 0.104 (router 63% R). Verdict: threshold-like crossover, promote as table (10 deciles too flat for a line plot).
+   CANONICAL rerun (Wulver job 1356526, final_system_tables.py DUMP_ONLY=1 → fnrecords_cg.tsv; novelty_canonical.py → novelty_canonical.json):
+   routed 0.2372 / route 15.1% reproduced. Matched-name: 395 names, 2,064 FT (27 pkgs) / 2,682 RST (17 pkgs); retrieval F1 0.669 vs 0.909, Δ +0.240 CI [0.197, 0.283];
+   EM 0.640 vs 0.900; s1 0.950 vs 0.977; RST>FT 143 / tie 231 / FT>RST 21; generation 0.487 vs 0.680. Crossover deciles: G leads 1–8 (Δ −0.09…−0.14), d9 0.190/0.227/0.259 (31% to R), d10 0.877/0.690/0.878 (89% to R).
+   Paper v4.5c (2026-09-29): both in RQ2 (matched-name text + Table 7 tab:crossover, 4 pooled decile rows); two-factor framing; selective naming secondary; old leakage table removed; text+back matter end p.18.
+
+## 2026-09-29 — FREEZE before ext-call reliability experiments (user plan hydra_extcall_paradox_novelty_experiment_plan.md)
+Baseline = paper v4.5c + caller/callee system. Tags: code `hydra-v4.5c-final-system` (6cab060), paper `paper-v4.5c` (NJIT 758b814), anon acb0eea.
+Wulver snapshot /project/hz79/_shared/cs785/snapshots/hydra_v45c_20260929/ (2.8 GB): gen ckpt a4_codet5p220m_ctxcallgraph_dm_v1/best, Punstrip ckpt a4_punstrip_ctxcallgraph_v1/best,
+c_lmemb_knn_cg embeddings, prediction dumps, system_cg, ctx_layout JSONs, baseline_protocol_v2 manifests, scripts, MANIFEST.sha256.
+Saved PDF paper/fse/hydra_fse_baseline_pre_extcall_2026-09-29.pdf sha256 4b0191bcd24f74b5f5b1686af67cd07687a2e26412d66dc229e9fa18c1069cb5.
+Analysis of the plan: results/dualhead_v2/final_cg/EXTCALL_PLAN_ANALYSIS_20260929.md (verdict: post-submission study, ~155 A100-h, 3–5 weeks; Stage-0 inference knockouts first).
+Digest composition (22K test sample): ~25% library-call-like tokens / 75% string-derived, 27% empty digests. Punstrip gen head: none 0.373/0.584, callgraph 0.386/0.621 (fn/pkg).
