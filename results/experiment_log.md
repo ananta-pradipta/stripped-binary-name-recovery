@@ -5416,3 +5416,6 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    2026-09-30 18:25 UTC — STUDY 2 COMPLETE (12/12; f1 calls timed out after final checkpoint step 15,572, fallback 1357713 scored it → no recipe deviation; 1357714/15 cancelled).
    Pooled pkg Δ [95% CI]: calls−none RST +0.007 [−.006,+.022] FT +0.007 [+.002,+.013] I −0.000; strings−none RST +0.034 [+.008,+.059] FT +0.011 [+.002,+.020];
    full−none RST +0.031 FT +0.020; full−strings RST −0.003 FT +0.009 [+.003,+.015]. → no neighbour-call transfer harm; gating idea stopped per plan §7. results/stageA/stageA_analysis.json
+   2026-09-30 21:50 UTC — STUDY 3 COMPLETE. No-context pair (3 seeds): Δ(T1−T0) fn ID +0.004 [−.006,+.018], XPROJ +0.003 [+.001,+.005], pkg XPROJ +0.006 [+.001,+.012];
+   seed-unstable in ID (s42 −0.009). With context (Study 1) consistent positive. Seed-42 cells (test pkg, T1): none 0.368, str 0.401, call 0.388, full 0.402.
+   Paper v4.9 (NJIT a4574a9): two RQ3 sentences; no "paradox" wording. Report results/ccs_ext/EXTCALL_IMPACT_STUDY.md §5. Nothing running on Wulver.
