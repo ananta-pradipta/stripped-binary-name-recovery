@@ -5419,3 +5419,10 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    2026-09-30 21:50 UTC — STUDY 3 COMPLETE. No-context pair (3 seeds): Δ(T1−T0) fn ID +0.004 [−.006,+.018], XPROJ +0.003 [+.001,+.005], pkg XPROJ +0.006 [+.001,+.012];
    seed-unstable in ID (s42 −0.009). With context (Study 1) consistent positive. Seed-42 cells (test pkg, T1): none 0.368, str 0.401, call 0.388, full 0.402.
    Paper v4.9 (NJIT a4574a9): two RQ3 sentences; no "paradox" wording. Report results/ccs_ext/EXTCALL_IMPACT_STUDY.md §5. Nothing running on Wulver.
+
+## 2026-09-30 22:15–23:30 UTC — FSE revision plan (FSE2027_HyDRA_Revision_Instructions.md), P0 items
+E1 router baselines (results/dualhead_v2/final_cg/router_baselines_E1.json): val-tuned s1 threshold τ=0.9675 → 0.457 pkg / 0.233 fn; margin threshold 0.438; logistic 0.467; GBT 0.468; MLP 0.470; oracle 0.501. MLP − threshold +0.012 [+0.007,+0.020] (pkg bootstrap 10k).
+E2 literal-name exclusion (E2_literal_name_exclusion.json; flags name_visible_flags.tsv, canon name ≥4 chars case-insensitive in full input): 8,367 (3.1%) removed. Pkg F1: HyDRA 0.450, R 0.414, G 0.377, SymGen 0.170, BLens 0.172; HyDRA−SymGen +0.28 [0.19,0.37], −BLens +0.28 [0.22,0.34], −G +0.072, −R +0.036. Novel fn F1 G 0.133 vs SG 0.115; novel EM after exclusion G 0.2%/0.0%, SG 0.9%/1.2%. Visible set holds 25% of G EM, 48% of SymGen EM.
+E3 per-package selective (E3_per_package_selective.json): regressor reproduces 0.976/0.919/0.736, ECE 0.024; top-10% > package mean in 50/50 pkgs; median pkg F1 FT 0.153→0.436, RST 0.917→1.000.
+CVE: dlt_en10mb_encode and get_l2len both have their names literally in body strings (all executables).
+Table 2 verified against papers (XFL binary split; SymGen binary split + body/name dedup; BLens project split + strict; Epitome source-project split + domain-shared/deviated sets; AsmDepictor row dropped). Paper v4.11 NJIT 9489a6f. AI declaration left unchanged (user consulting professor). Anonymity: public GitHub repo name matches artifact name (flagged to user).
