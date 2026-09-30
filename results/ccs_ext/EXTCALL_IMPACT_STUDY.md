@@ -116,8 +116,38 @@ Terminology, kept separate throughout:
 | `pthread_mutex_lock` | 1,526 | 7.62 | 0.235 | 0.234 | -0.0016 |
 | `sprintf` | 1,506 | 5.17 | 0.318 | 0.310 | -0.0085 |
 
-## 5. Neighbour evidence (pending)
+## 5. Neighbour evidence and the no-context condition (complete)
 
-Cells training on the same split and rows: target imports visible/masked × digest {none, neighbour strings only, neighbour calls only, full} (full = the pair above). Status: no-digest pair 3 seeds (jobs 1358341–46), strings-only and calls-only pairs seed 42 (jobs 1358349–52). This section will report the neighbour-strings and neighbour-calls effects, their interaction with target calls, and whether the target-call effect depends on the digest (the CCS question). The internal-fold Study 2 results (neighbour strings vs calls under RST vs FT) will be summarised here as well.
+### 5a. Target ext calls with and without caller/callee context (3 seeds each)
 
-Files: `impact.json` (all numbers), `scripts/ccs_ext/ccs_impact.py`.
+Δ = T1 − T0 (target import names visible − masked), seed-pooled, package-cluster bootstrap 95% CI.
+
+| Regime | no context: Δ fn | Δ pkg | with context: Δ fn | Δ pkg |
+|---|---:|---:|---:|---:|
+| ID (seen) | +0.004 [−0.006, +0.018] | −0.005 [−0.016, +0.006] | +0.017 [+0.009, +0.035] | +0.025 [+0.014, +0.040] |
+| XPROJ | +0.003 [+0.001, +0.005] | +0.006 [+0.001, +0.012] | +0.004 [+0.002, +0.006] | +0.009 [+0.004, +0.014] |
+| RST | −0.001 [−0.005, +0.007] | +0.001 [−0.006, +0.009] | +0.006 [+0.002, +0.014] | +0.009 [+0.003, +0.015] |
+| FT | +0.004 [+0.003, +0.005] | +0.010 [+0.004, +0.020] | +0.003 [+0.002, +0.005] | +0.008 [+0.002, +0.017] |
+
+Per seed without context (fn, ID / XPROJ): s7 +0.014 / +0.001, s42 −0.009 / +0.003, s123 +0.008 / +0.006. Seed 42 also flips on RST (−0.010, CI below zero).
+
+Reading: the CCS paradox (Δ_ID > 0, Δ_XPROJ < 0) is absent **in the CCS condition too** (no neighbour context): Δ_XPROJ is ≥ 0 in every seed. Without context the target-call effect is small and seed-unstable in distribution; with caller/callee context it is consistent and positive in every regime and seed. Caller/callee context therefore does not "resolve a paradox" in CodeT5+ HyDRA; it makes the benefit of target library calls reliable.
+
+### 5b. What each neighbour source adds (seed 42, same split and rows)
+
+| Digest | Target imports | ID fn | ID pkg | Test fn | Test pkg | Test FT pkg | Test RST pkg |
+|---|---|---:|---:|---:|---:|---:|---:|
+| none | visible | 0.635 | 0.550 | 0.192 | 0.368 | 0.156 | 0.617 |
+| strings only | visible | 0.725 | 0.645 | 0.214 | 0.401 | 0.161 | 0.682 |
+| calls only | visible | 0.691 | 0.607 | 0.199 | 0.388 | 0.154 | 0.663 |
+| full (HyDRA) | visible | 0.730 | 0.643 | 0.212 | 0.402 | 0.163 | 0.682 |
+| none | masked | 0.643 | 0.574 | 0.189 | 0.367 | 0.142 | 0.632 |
+| strings only | masked | 0.716 | 0.623 | 0.209 | 0.394 | 0.155 | 0.674 |
+| calls only | masked | 0.681 | 0.602 | 0.193 | 0.375 | 0.144 | 0.647 |
+| full | masked | 0.708 | 0.614 | 0.209 | 0.392 | 0.155 | 0.669 |
+
+Reading: neighbour strings carry most of the context gain (+0.033 package-level on the test tier); neighbour library calls alone add +0.020 and on top of strings about +0.001 (+0.002 on FT). The internal-fold Study 2 gives the same ordering (strings +0.014, calls +0.007, calls on top of strings +0.007 pooled; no RST/FT interaction for neighbour calls).
+
+### Paper
+
+Added to RQ3 (v4.9): one sentence on the no-context pair and one on the strings/calls split. The claim "CCS ext-call paradox" is not used anywhere in the paper.
