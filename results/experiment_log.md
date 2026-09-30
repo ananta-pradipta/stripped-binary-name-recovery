@@ -5406,3 +5406,7 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    on full A100s with the adopted recipe (bs4×8), ~2.15 min/100 steps → ~6.2 h train + ~1.5 h scoring; ETA ~12:30 ET.
    CORRECTION: clock times labelled "ET" in the Stage A / Study 1 entries of 2026-09-29/30 are UTC (Discord timestamps). ET = UTC−4.
    06:30 UTC: Study 1 steps 4.8–5.2K/17K; interim val_sub (official val, 4K rows) F1 step 4000 T1/T0: s42 0.1772/0.1666, s123 0.1568/0.1529, s7 0.1677/0.1635.
+   STUDY 1 RESULT (3 seeds, pooled; results/ccs_ext/CCS_EXTCALL_REPLICATION_RESULTS.md): Δ(T1−T0) F1 fn ID +0.0172 [+0.009,+0.035], XPROJ +0.0035 [+0.002,+0.006]
+   (RST +0.0056, FT +0.0031); pkg ID +0.0253, XPROJ +0.0086; interaction ID−XPROJ +0.0137 [+0.005,+0.032]. → NO CCS paradox (Case B), significant attenuation.
+   0-call control ±0.002 on XPROJ; 11/50 pkgs negative (min −0.020 units2); gain largest for unique call signatures, smallest for 100+-name signatures (dilution, not reversal).
+   Factorial B00/B10 (T1_none/T0_none, no digest) submitted: jobs 1358341–1358346 (seeds 42/123/7).
