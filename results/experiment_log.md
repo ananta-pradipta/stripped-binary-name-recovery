@@ -5402,3 +5402,5 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    Reduced train 181,689 rows (vs 190,133). Target ext-call presence: train 45%, val 55%, ID 42%, test 36% of functions; mean sites 2.6 / 4.3 / 2.8 / 1.5.
    JOBS: seed 42 course_gpu T1 train 1357866 → predict 1357867; T0 train 1357868 → predict 1357869 (bs2×16).
          seeds 123/7 hz79 gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
+   05:05 ET: hz79 gpu queue opened; seed 42 moved to hz79 as well (T1 1357877, T0 1357878; course 1357866–69 cancelled before any checkpoint). All 6 Study-1 runs now
+   on full A100s with the adopted recipe (bs4×8), ~2.15 min/100 steps → ~6.2 h train + ~1.5 h scoring; ETA ~12:30 ET.
