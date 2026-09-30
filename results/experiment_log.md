@@ -5404,3 +5404,5 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
          seeds 123/7 hz79 gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
    05:05 ET: hz79 gpu queue opened; seed 42 moved to hz79 as well (T1 1357877, T0 1357878; course 1357866–69 cancelled before any checkpoint). All 6 Study-1 runs now
    on full A100s with the adopted recipe (bs4×8), ~2.15 min/100 steps → ~6.2 h train + ~1.5 h scoring; ETA ~12:30 ET.
+   CORRECTION: clock times labelled "ET" in the Stage A / Study 1 entries of 2026-09-29/30 are UTC (Discord timestamps). ET = UTC−4.
+   06:30 UTC: Study 1 steps 4.8–5.2K/17K; interim val_sub (official val, 4K rows) F1 step 4000 T1/T0: s42 0.1772/0.1666, s123 0.1568/0.1529, s7 0.1677/0.1635.
