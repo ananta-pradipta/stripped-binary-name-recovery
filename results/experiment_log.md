@@ -5389,3 +5389,5 @@ Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch
      body lib-calls masked (digest kept) 0.1889/0.3101 (FT 0.1459/0.1825, RST 0.5661/0.6079)
    Reading: removing interprocedural E does not help FT (−0.003 fn) → no strong paradox at inference level; S carries the digest;
    target-body library calls matter far more on RST (−0.127 fn) than FT (−0.015) = transfer-dependent utility, not paradox (distribution-shift caveat).
+   2026-09-30 01:50 ET: 9 jobs ~4.3K/15.6K steps (≈15.5 h); 1356799 (f1 calls), 1356802 (f2 strings), 1356807 (f3 calls) on slower slices ≈19.9 h vs 20 h limit (course QOS denies extension).
+   Fallbacks 1357713/14/15 (afternotok) predict dev with the last saved best checkpoint (saved every 2K steps) if the training times out — flag as deviation if used.
