@@ -5410,3 +5410,6 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    (RST +0.0056, FT +0.0031); pkg ID +0.0253, XPROJ +0.0086; interaction ID−XPROJ +0.0137 [+0.005,+0.032]. → NO CCS paradox (Case B), significant attenuation.
    0-call control ±0.002 on XPROJ; 11/50 pkgs negative (min −0.020 units2); gain largest for unique call signatures, smallest for 100+-name signatures (dilution, not reversal).
    Factorial B00/B10 (T1_none/T0_none, no digest) submitted: jobs 1358341–1358346 (seeds 42/123/7).
+   2026-09-30 13:10 UTC — STUDY 3 (user: "analyze the impact of ext-calls (within function or from neighbours) on F1, not only the paradox"):
+   target-call analyses on Study-1 pair → results/ccs_ext/EXTCALL_IMPACT_STUDY.md + impact.json (lexical overlap Δ +0.051 XPROJ vs +0.006; wrappers +0.033; generic imports ~0; seen +0.015 vs novel +0.008).
+   Neighbour cells: build 1358348 (ccs_build_nbr.py) → T1_str/T0_str/T1_call/T0_call s42 jobs 1358349–52; no-digest 3 seeds 1358341–46. Re-run ccs_impact.py when done.
