@@ -1,4 +1,6 @@
-# Ext-Call Paradox Study: Results Export (2026-09-30 03:15 ET)
+# Study 2: Neighbor External-Call Transfer Study, Results Export (2026-09-30 03:15 ET)
+
+> Renamed 2026-09-30 04:40 ET at the user's request. This study manipulates the library calls of a function's CALLERS and CALLEES and compares related-software vs far transfer. It does **not** test the CCS paper's ext-call paradox (target function's own PLT calls, in-distribution vs cross-project); that is Study 1 (`results/ccs_ext/`). Results here must not be described as confirming or rejecting the CCS paradox.
 
 Status: **Stage 0 complete; Stage A training in progress** (12 of 12 runs healthy, dev scores expected 2026-09-30 ~14:00–15:00 ET). No paper change; frozen baseline v4.5c intact (code tag `hydra-v4.5c-final-system`, paper tag `paper-v4.5c`, Wulver `snapshots/hydra_v45c_20260929/`).
 

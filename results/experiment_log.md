@@ -5391,3 +5391,10 @@ Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch
    target-body library calls matter far more on RST (−0.127 fn) than FT (−0.015) = transfer-dependent utility, not paradox (distribution-shift caveat).
    2026-09-30 01:50 ET: 9 jobs ~4.3K/15.6K steps (≈15.5 h); 1356799 (f1 calls), 1356802 (f2 strings), 1356807 (f3 calls) on slower slices ≈19.9 h vs 20 h limit (course QOS denies extension).
    Fallbacks 1357713/14/15 (afternotok) predict dev with the last saved best checkpoint (saved every 2K steps) if the training times out — flag as deviation if used.
+
+## 2026-09-30 04:40 ET — Study 1: CCS TARGET ext-call paradox replication (user instructions "Re-Test the CCS External-Call Paradox")
+Stage A (neighbour digest variants) renamed Study 2: Neighbor External-Call Transfer Study; kept running unchanged.
+Study 1: E_i = dynamic FUNC imports of the stripped ELF (readelf .dynsym UND). T1 = current input; T0 = imported names in the TARGET body -> EXT_CALL
+(outside string/char literals; digest, strings, internal calls unchanged); same transform train/val/eval. SEEN/ID = one held-out build of 30% of
+multi-build training programs (seed 20260930), dedup vs reduced train + dynsym dropped; XPROJ = official test (RST/FT); selection = official val.
+Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}; build job 1357865. Factorial (none-digest pair) data built, training deferred.
