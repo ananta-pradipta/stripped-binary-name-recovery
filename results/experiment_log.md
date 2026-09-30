@@ -5398,3 +5398,7 @@ Study 1: E_i = dynamic FUNC imports of the stripped ELF (readelf .dynsym UND). T
 (outside string/char literals; digest, strings, internal calls unchanged); same transform train/val/eval. SEEN/ID = one held-out build of 30% of
 multi-build training programs (seed 20260930), dedup vs reduced train + dynsym dropped; XPROJ = official test (RST/FT); selection = official val.
 Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}; build job 1357865. Factorial (none-digest pair) data built, training deferred.
+   BUILD 1357865 OK: imports for 1,670 binaries (none empty). ID = 59 held-out builds of 59 programs (20 packages; libxml2 3,760 fns), raw 8,444 → 7,306 after dedup (−857 body-in-train, −281 dynsym); ID seen share 94.6%.
+   Reduced train 181,689 rows (vs 190,133). Target ext-call presence: train 45%, val 55%, ID 42%, test 36% of functions; mean sites 2.6 / 4.3 / 2.8 / 1.5.
+   JOBS: seed 42 course_gpu T1 train 1357866 → predict 1357867; T0 train 1357868 → predict 1357869 (bs2×16).
+         seeds 123/7 hz79 gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
