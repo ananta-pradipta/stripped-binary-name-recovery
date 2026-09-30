@@ -5413,3 +5413,6 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    2026-09-30 13:10 UTC — STUDY 3 (user: "analyze the impact of ext-calls (within function or from neighbours) on F1, not only the paradox"):
    target-call analyses on Study-1 pair → results/ccs_ext/EXTCALL_IMPACT_STUDY.md + impact.json (lexical overlap Δ +0.051 XPROJ vs +0.006; wrappers +0.033; generic imports ~0; seen +0.015 vs novel +0.008).
    Neighbour cells: build 1358348 (ccs_build_nbr.py) → T1_str/T0_str/T1_call/T0_call s42 jobs 1358349–52; no-digest 3 seeds 1358341–46. Re-run ccs_impact.py when done.
+   2026-09-30 18:25 UTC — STUDY 2 COMPLETE (12/12; f1 calls timed out after final checkpoint step 15,572, fallback 1357713 scored it → no recipe deviation; 1357714/15 cancelled).
+   Pooled pkg Δ [95% CI]: calls−none RST +0.007 [−.006,+.022] FT +0.007 [+.002,+.013] I −0.000; strings−none RST +0.034 [+.008,+.059] FT +0.011 [+.002,+.020];
+   full−none RST +0.031 FT +0.020; full−strings RST −0.003 FT +0.009 [+.003,+.015]. → no neighbour-call transfer harm; gating idea stopped per plan §7. results/stageA/stageA_analysis.json
