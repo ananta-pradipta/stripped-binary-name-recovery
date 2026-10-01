@@ -10,9 +10,9 @@ Also reports peak GPU memory, index size in memory/on disk. Env: BIN, DECOMP_JSO
 results/ctx_layout/e5_runtime.jsonl"""
 import json, os, re, sys, time, collections
 import torch
-sys.path.insert(0, '/project/hz79/_shared/cs785/dh2/scripts/ctx_checks')
+sys.path.insert(0, '/path/to/workspace/dh2/scripts/ctx_checks')
 from a4_build_ctxvar import fn_evidence, rank, REF_RE, GNAME_RE, CALL_FN_CAP
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '/path/to/workspace/dh2'
 CKPT = f'{WS}/checkpoints/a4_codet5p220m_ctxcallgraph_dm_v1/best'; IDX = f'{WS}/results/c_lmemb_knn_cg/train_emb.pt'
 BIN = os.environ['BIN']; DJ = os.environ['DECOMP_JSON']; GH = float(os.environ.get('GHIDRA_SEC', 'nan'))
 addrs = [l.split()[0] for l in open(f'{WS}/symgen_v2/addrs/{BIN}.addrs') if l.strip()]

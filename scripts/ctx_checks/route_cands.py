@@ -1,5 +1,5 @@
 import csv,json,re,collections,numpy as np,torch
-W="/project/hz79/_shared/cs785/dh2"
+W="/path/to/workspace/dh2"
 def split(n):
     n=n.replace(" ","").strip("_."); n=re.sub(r"([a-z0-9])([A-Z])",r"\1_\2",n); n=re.sub(r"([A-Z]+)([A-Z][a-z])",r"\1_\2",n); return [t.lower() for t in re.split(r"[_.\-]+",n) if t]
 def f1(p,t):

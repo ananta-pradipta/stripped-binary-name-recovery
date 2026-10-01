@@ -2,7 +2,7 @@
 BSim (generic.lsh.vector.LSHCosineVector.compare): sim = sum_{shared h} c(h, min tf)^2 / (|a| |b|), c(h,t)=idfw[idf(h)]*tfw[t].
 Expand each hash into levels t=0..tf with value sqrt(c(h,t)^2 - c(h,t-1)^2); then dot(expanded) = c(h, min tf)^2 exactly."""
 import re, math, numpy as np
-WFILE = '/project/hz79/_shared/cs785/tools/ghidra_11.2.1_PUBLIC/Ghidra/Features/BSim/data/lshweights_nosize.xml'
+WFILE = '/path/to/workspace/tools/ghidra_11.2.1_PUBLIC/Ghidra/Features/BSim/data/lshweights_nosize.xml'
 _x = open(WFILE).read()
 SCALE = float(re.search(r'scale="([^"]+)"', _x).group(1))
 IDFW = np.array([float(v) for v in re.findall(r'<idf>([^<]+)</idf>', _x)]) * math.sqrt(SCALE);  # XML stores idf/sqrt(scale)

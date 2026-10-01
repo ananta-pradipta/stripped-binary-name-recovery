@@ -605,7 +605,7 @@ class FunctionDataset(Dataset):
                         f"{len(new_binaries)} binaries are in the dataset but not assigned in {split_file}.\n"
                         f"First: {new_binaries[:10]}\n"
                         "Under the legacy rule these would SILENTLY enter training (this is how "
-                        "dash/gettext/psmisc leaked into the CCS headline).\n"
+                        "dash/gettext/psmisc leaked into the earlier headline).\n"
                         "FIX: assign every binary explicitly (train/val/test/xproject/excluded).\n"
                         "Bypass (never for reported numbers): ALLOW_UNASSIGNED_TO_TRAIN=1")
             phantom = sorted((known - all_binaries))

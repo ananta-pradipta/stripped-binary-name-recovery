@@ -21,7 +21,7 @@ FT = far transfer. Strata: seen-name / novel-name = GT name present/absent in tr
 ## Main table — full honest TEST (268,178 fns, 50 pkgs)
 | System | micro F1 | macro F1 | EM | NCT | FT | seen-name | novel-name |
 |---|---|---|---|---|---|---|---|
-| P2-Baseline decoder (CCS arch) | 0.086 | 0.308 | 5.2% | 0.383* | 0.019* | 0.526* | 0.016* |
+| P2-Baseline decoder (earlier arch) | 0.086 | 0.308 | 5.2% | 0.383* | 0.019* | 0.526* | 0.016* |
 | P2 retrieval (k-NN, frozen enc) | 0.104 | 0.355 | 8.0%* | 0.506* | 0.021* | 0.699* | 0.016* |
 | P2 retrieval + string rerank | 0.108 | 0.369 | – | – | – | – | – |
 | A1a decoder (+string channel) | 0.100 | 0.339 | 6.1% | 0.465 | 0.027 | 0.635 | 0.024 |

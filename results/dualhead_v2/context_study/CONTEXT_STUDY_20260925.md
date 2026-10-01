@@ -1,6 +1,6 @@
 # Context-source study (advisor checks, 2026-09-25)
 
-Question from Prof. Zhang (2026-09-24): is the address-neighbourhood context real, how much depends on our builds,
+Question from [advisor] (2026-09-24): is the address-neighbourhood context real, how much depends on our builds,
 and how does it compare with caller/callee context and with random same-binary context?
 All runs: CodeT5+ 220M generation head, same recipe as the adopted head (a4_codet5p220m_modctx_dm_v1), same 40-token
 digest of string-literal + named-library-call identifiers, same masking, canonical targets; only the SET OF SOURCE

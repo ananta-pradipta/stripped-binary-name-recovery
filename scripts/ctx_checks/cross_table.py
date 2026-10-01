@@ -2,7 +2,7 @@
 """2x3 transfer-setting x identifier-category table for R, G, routed (MLP seed 42, val-fit) on the current (address-head) system."""
 import csv, json, re, subprocess, collections, sys
 import numpy as np, torch
-WS='/project/hz79/_shared/cs785/dh2'
+WS='/path/to/workspace/dh2'
 sys.path.insert(0, f'{WS}/scripts/ctx_checks')
 def my_split(name):
     n=name.replace(' ','').strip('_.'); n=re.sub(r'([a-z0-9])([A-Z])',r'\1_\2',n); n=re.sub(r'([A-Z]+)([A-Z][a-z])',r'\1_\2',n)

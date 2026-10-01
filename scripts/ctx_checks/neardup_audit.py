@@ -5,7 +5,7 @@ function we record the highest estimated Jaccard similarity to any training func
 Output: results/ctx_layout/neardup_maxjac.tsv (binary, entry_addr, setting, max_jaccard, n_shingles, nn_name). CPU."""
 import json, os, sys, collections, time
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'; PROTO = f'{WS}/results/baseline_protocol_v2'
+WS = '/path/to/workspace/dh2'; PROTO = f'{WS}/results/baseline_protocol_v2'
 K = 5; P = 128; B = 32; R = P // B
 MASK = (1 << 61) - 1
 rng = np.random.default_rng(12345)

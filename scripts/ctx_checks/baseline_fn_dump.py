@@ -4,7 +4,7 @@ final_system_tables.py), joined to the caller/callee system's canonical per-func
 by name category / transfer setting can be computed for every system.
 Output: results/ctx_layout/baseline_fn_dump.tsv (key, symgen_f1, symgen_em, blens_f1, blens_em). CPU."""
 import csv, glob, json, os, pickle, re, subprocess, collections
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '/path/to/workspace/dh2'
 def my_split(name):
     n = name.replace(' ', '').strip('_.'); n = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', n); n = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\1_\2', n)
     return [t.lower() for t in re.split(r'[_.\-]+', n) if t]

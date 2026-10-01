@@ -105,7 +105,7 @@ stripped-binary-name-recovery/
 │
 ├── src/                             # Legacy BAP-IR pipeline (builds the benchmark; decompiler-free ablation)
 │   ├── preprocessing/parse_bap.py   # BAP-IR -> instruction-type token sequence (= body hash for dedup)
-│   ├── models/                      # Graph-attention encoder + GRU decoder (CCS-era system, ablation only)
+│   ├── models/                      # Graph-attention encoder + GRU decoder (earlier system, ablation only)
 │   └── evaluation/metrics.py        # split_name, compute_subtoken_f1, compute_subtoken_precision_recall
 │
 ├── baselines/

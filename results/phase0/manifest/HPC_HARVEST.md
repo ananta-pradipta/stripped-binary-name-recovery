@@ -104,8 +104,8 @@ Notes on the build-id column: HPC-compiled binaries in `data/debug` and `data/ra
 
 ## Debug ELFs that do NOT exist anywhere on HPC (searched all locations above)
 
-These ids have graphs/labels/stripped ELFs on HPC (from `ccs/data` / `data/stripped`, compiled ~Mar 20 or Apr 26 2026) but the unstripped binaries were only ever written to `$DEBUG=$WORKSPACE/data/debug` or a `/tmp/p0_0_6_*_$SLURM_JOB_ID` build dir, and are gone:
-- **coreutils2_{dd,df,du,ls,mktemp,realpath,shred,sort,stty}_{O0,O1,O2,O3,default}** -- 45 ids, only `data/stripped/*_stripped` (Mar 20) + labels (200 fns each) remain; no sbatch in `ccs/` references coreutils2 (built by an older `scripts/expand_bap_only.sh` flow); `build_tmp/coreutils-8.32` contains only `src/make-prime-list`.
+These ids have graphs/labels/stripped ELFs on HPC (from `legacy/data` / `data/stripped`, compiled ~Mar 20 or Apr 26 2026) but the unstripped binaries were only ever written to `$DEBUG=$WORKSPACE/data/debug` or a `/tmp/p0_0_6_*_$SLURM_JOB_ID` build dir, and are gone:
+- **coreutils2_{dd,df,du,ls,mktemp,realpath,shred,sort,stty}_{O0,O1,O2,O3,default}** -- 45 ids, only `data/stripped/*_stripped` (Mar 20) + labels (200 fns each) remain; no sbatch in `legacy/` references coreutils2 (built by an older `scripts/expand_bap_only.sh` flow); `build_tmp/coreutils-8.32` contains only `src/make-prime-list`.
 - **diffutils2_{cmp,diff,diff3,sdiff}_O0..O3** -- 16 ids, stripped + labels only.
 - **inetutils2_{dnsdomainname,hostname,logger}_O0..O3** -- 12 ids, stripped + labels only.
 - **zsh_zsh_O0..O3** -- `data/debug/zsh_zsh_O*` exist but are STRIPPED (0 `.symtab`, no `.debug_*`; zsh links with `-s`), and `data/labels/zsh_zsh_O*_labels.json` have 0 functions -> zsh debug never existed.

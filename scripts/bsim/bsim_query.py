@@ -8,9 +8,9 @@ Ghidra entries map to protocol entries at the same address or 4 bytes earlier (E
 Output: results/ctx_layout/bsim_fn_dump.tsv"""
 import csv, json, os, sys, time, collections
 import numpy as np, scipy.sparse as sp
-sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, '/project/hz79/_shared/cs785/dh2/scripts/ctx_checks')
+sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, '/path/to/workspace/dh2/scripts/ctx_checks')
 from bsimvec import parse
-WS = '/project/hz79/_shared/cs785/dh2'; BS = f'{WS}/bsim'; PROTO = f'{WS}/results/baseline_protocol_v2'
+WS = '/path/to/workspace/dh2'; BS = f'{WS}/bsim'; PROTO = f'{WS}/results/baseline_protocol_v2'
 t0 = time.time()
 def log(*a): print(f'[{time.time()-t0:7.1f}s]', *a, flush=True)
 import importlib.util

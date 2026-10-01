@@ -1383,9 +1383,9 @@ For the paper, this is actually a useful illustration of the "recognizer limitat
 **Conclusion:** Pretraining helps. The combination of pretrained encoder weights + partial embedding transfer gives the best Val F1 we've seen. Worth exploring for the paper as an architectural contribution.
 
 
-## 2026-07-28 — Scale-vs-Pretrain 2×2 Factorial (NDSS'27 prep, disentanglement)
+## 2026-07-28 — Scale-vs-Pretrain 2×2 Factorial (an earlier target prep, disentanglement)
 
-**Motivation:** CCS reviewers flagged Model 4→5 ablation jump as confounded (8M no-pretrain → 25M pretrain changes two variables). Full {8M,25M}×{pretrain,no-pretrain} factorial on one frozen split (310,211 fns loaded; 282,447 train / 7,826 val / 13,301 test; seed 42; --amp --batch-size 256; same 411K-pair MLM+contrastive pretrain corpus for both scales).
+**Motivation:** earlier reviewers flagged Model 4→5 ablation jump as confounded (8M no-pretrain → 25M pretrain changes two variables). Full {8M,25M}×{pretrain,no-pretrain} factorial on one frozen split (310,211 fns loaded; 282,447 train / 7,826 val / 13,301 test; seed 42; --amp --batch-size 256; same 411K-pair MLM+contrastive pretrain corpus for both scales).
 
 | Cell | Test dec F1 / EM | XProj dec F1 / EM | XProj kNN-P2 F1 | Job |
 |---|---|---|---|---|
@@ -1403,10 +1403,10 @@ For the paper, this is actually a useful illustration of the "recognizer limitat
 †8M+PT encoder pretrained 9/10 epochs (job 1145547 hit 24h TIMEOUT in epoch 10; relaunched as 1148951 from the epoch-9 encoder, loss 1.874 and improving — immaterial for comparison, noted for exactness).
 Checkpoints: `checkpoints/ablation_model4/m1_ablation_model4_{nopretrain_jul,pretrain}_seed42.pt`, `checkpoints/ablation_model5_nopretrain/m1_ablation_model5_{nopretrain,pretrain_jul}_seed42.pt`; encoders `pretrained_encoder_8m.pt`, `pretrained_encoder_25m_jul.pt` (HPC). Results: `results/m1_ablation_*_xproj.json` (HPC).
 
-**Same sprint (2026-07-27/28):** leakage audit (`results/ndss_prep/leakage_audit.md` — 88%/74.5% verbatim overlap), complementarity analysis (EM=0% novel/OOV all heads), clean-checkpoint 9-pkg eval (`ccs/results/hybrid_paper_clean_xproj_full_raw_strict.json` — FT collapse dash 0.13/gettext 0.04/psmisc 0.18, NCT strong, best hybrid 0.606).
+**Same sprint (2026-07-27/28):** leakage audit (`results/prep/leakage_audit.md` — 88%/74.5% verbatim overlap), complementarity analysis (EM=0% novel/OOV all heads), clean-checkpoint 9-pkg eval (`legacy/results/hybrid_paper_clean_xproj_full_raw_strict.json` — FT collapse dash 0.13/gettext 0.04/psmisc 0.18, NCT strong, best hybrid 0.606).
 
 ## 2026-08-02 — String-Evidence Oracle Audit (generalization-improvement scoping)
-- **Script:** `scripts/audit_string_evidence.py` → `results/ndss_prep/string_evidence_audit.{json,md}`
+- **Script:** `scripts/audit_string_evidence.py` → `results/prep/string_evidence_audit.{json,md}`
 - **Question:** how much name-bearing lexical evidence do stripped xproj binaries carry in `strings` output (ceiling for a decoder-visible string-reference channel)?
 - **Method:** per package, harvest identifiers + sub-token pool from stripped binaries (GCC where local, Clang bins for dash/psmisc/tengine — rodata is compiler-independent); measure vs unique ground-truth names: self-naming (exact name in strings), full / >=50% sub-token coverage. Scaffolding names excluded.
 
@@ -1425,7 +1425,7 @@ Checkpoints: `checkpoints/ablation_model4/m1_ablation_model4_{nopretrain_jul,pre
 - Exp 15's string encoder WASH does not falsify this: that was encoder-side gated fusion into z (64K era), not decoder-visible copyable material.
 
 ## 2026-08-02 — Per-Function String-Xref Attribution Audit (milestone 1 of string channel)
-- **Script:** `scripts/audit_string_xref.py` → `results/ndss_prep/string_xref_audit.{json,md}`
+- **Script:** `scripts/audit_string_xref.py` → `results/prep/string_xref_audit.{json,md}`
 - **Method:** parse local .bir files per function, collect hex immediates (BAP prints UPPERCASE hex — first run silently matched nothing lowercase), resolve into .rodata/.data.rel.ro string map of the stripped ELF; per-function coverage computed ONLY from the function's own referenced strings. 100 binaries (GCC xproj + Clang xproj).
 - **Result (vs binary-level audit):** attribution collapses. Any-string-ref: 2–32% of functions; per-function self-naming 0–3%; ≥50% sub-token cov 0.7–9.3% (binary-level was 62–100%).
 - **Corrections to earlier binary-level audit interpretation:**
@@ -1435,7 +1435,7 @@ Checkpoints: `checkpoints/ablation_model4/m1_ablation_model4_{nopretrain_jul,pre
 
 ## 2026-08-02 — Clean-Checkpoint Clang O0–O3 Matrix (job 1156572, COMPLETED 1h43m)
 - **Setup:** `best_model_paper_clean.pt` (zero Clang in training, clean strict split, 241K-fn clean k-NN index) evaluated on 7 xproj pkgs × Clang O0–O3 via full hybrid pipeline (`rag_clang_hybrid_paper_clean.py` = June complete script + angie O0–O3; staging mirrors GCC strict dump job 1146270 exactly).
-- **Output:** `ccs/results/hybrid_paper_clean_clang_full_raw_strict.json` (HPC); log `eval_clang_paper_clean_hybrid.1156572.out`.
+- **Output:** `legacy/results/hybrid_paper_clean_clang_full_raw_strict.json` (HPC); log `eval_clang_paper_clean_hybrid.1156572.out`.
 
 **Per-package F1 at σ=0.70, same clean checkpoint (GCC strict run 1146270 vs this Clang run):**
 | pkg | N(GCC/Clang) | GCC | Clang | Δ |
@@ -1454,7 +1454,7 @@ Checkpoints: `checkpoints/ablation_model4/m1_ablation_model4_{nopretrain_jul,pre
 **Headline finding (two-point claim with June's mixed-model result):**
 1. Zero-shot cross-compiler (clean GCC-only model → Clang): NCT F1 roughly HALVES (0.83→0.44, 0.77→0.42, 0.63→0.42).
 2. With Clang in training (June mixed leakyft model): Clang NCT 0.808 ≈ GCC 0.833.
-→ Cross-compiler robustness is a training-distribution property, not an IR property. Honest, quantified, directly answers Prof. Zhang Priority 1 + CCS Reviewer B.
+→ Cross-compiler robustness is a training-distribution property, not an IR property. Honest, quantified, directly answers [advisor] Priority 1 + earlier reviewers.
 - TODO: per-opt (O0–O3) breakdown table from the raw dump for the paper; matched-subset recutils comparison (exclude librec fns) if time.
 
 ## 2026-08-03 — String-Lexicon Arms: 9-pkg XProj Results (jobs 1156708 arm2-full / 1156709 arm1-attn)
@@ -1482,17 +1482,17 @@ Per-package F1 at σ=0.70 (baseline → arm1 → arm2):
 3. Arm1 (no fusion) keeps dash retrieval intact (0.1146 ≈ baseline) — confirms fusion-stage z-pollution vs decoder-attention distraction are separable harms.
 - Lexicon coverage in eval: 845/846 binaries (angie_angie_O3 missing lexicon file — investigate).
 
-**Gate implication:** channel is NOT a clean NDSS headline win as-is. The paradox itself is scientifically consistent with the paper's core finding (context sources need relevance gating). Options logged; leaning: audits+paradox → paper analysis/future-work; real fix (per-function xref + copy + learned relevance gate) → FSE.
+**Gate implication:** channel is NOT a clean an earlier venue headline win as-is. The paradox itself is scientifically consistent with the paper's core finding (context sources need relevance gating). Options logged; leaning: audits+paradox → paper analysis/future-work; real fix (per-function xref + copy + learned relevance gate) → FSE.
 
 ## 2026-08-03 — Per-Binary Lexicon-Quality Routing (offline, no retraining)
 - **Script:** `scripts/analyze_lexicon_routing.py` on the 3 per-fn dumps (13,581 joined fns, 7-pkg, σ=0.70 gate).
 - Endpoints: baseline AGG 0.5443, arm2 0.5358. **Oracle per-binary routing: 0.5734** (+0.029, 46/77 bins → arm2).
 - Best GT-free signal routing: **0.5678** (+0.024) at n_idents≥623 (or lex_size≥592), keeping dash at baseline 0.126 while taking arm2's tengine 0.794 / nginx118 0.868.
-- **Caveats (why this is NOT an NDSS headline):** (1) θ tuned on eval set — val can't select it (near-clone-only val, same issue as τ_bin); (2) the winning θ≈600 effectively selects "large server binaries" — the signal is confounded with package identity/size, not cleanly "lexicon quality"; (3) tengine's +0.16 carries N=554 single-binary volatility.
-- **Decision input:** routing mechanically recovers the gains, but a reviewer-proof version needs a learned relevance gate + per-function attribution → FSE. NDSS gets the audits + the reproduced paradox as analysis.
+- **Caveats (why this is NOT an an earlier venue headline):** (1) θ tuned on eval set — val can't select it (near-clone-only val, same issue as τ_bin); (2) the winning θ≈600 effectively selects "large server binaries" — the signal is confounded with package identity/size, not cleanly "lexicon quality"; (3) tengine's +0.16 carries N=554 single-binary volatility.
+- **Decision input:** routing mechanically recovers the gains, but a reviewer-proof version needs a learned relevance gate + per-function attribution → FSE. an earlier venue gets the audits + the reproduced paradox as analysis.
 
 ## 2026-08-03 — Clean-Checkpoint Complementarity + NCT/FT × Regime Cross-Tab
-- **Script:** `scripts/complementarity_clean.py` → `results/ndss_prep/complementarity_clean.{json,md}`. Train name set from strict-split train binaries (815/821 labels local; 49,492 names, 12,187 sub-tokens). Predictions = clean baseline strict dump.
+- **Script:** `scripts/complementarity_clean.py` → `results/prep/complementarity_clean.{json,md}`. Train name set from strict-split train binaries (815/821 labels local; 49,492 names, 12,187 sub-tokens). Predictions = clean baseline strict dump.
 - **Clean regime table (13,581 xproj fns):** seen 74.6% (✓ matches audit's 74.5%): kNN 0.737/62.6% EM > decoder 0.677/55.4% (on clean, retrieval beats generation on-coverage — reverse of leaky model where FT supervision inflated the decoder); novel 11.3% and oov 14.1%: **EM = 0.0% for every head**, F1 ≈ 0.08.
 - **Cross-tab:** NCT = 93.8% seen (≈pure recognition regime). FT = mixture: 47.8/21.3/30.9 seen/novel/oov.
 - **KEY NEW FINDING — the axes are partially independent:** dash is 81.9% name-seen (ash-family names in train via other packages) yet clean F1 = 0.126 → **seen NAME without near CODE is not recoverable** (nothing to retrieve, no supervision). nginx118 = both near (0.84 works via retrieval); gettext = neither (4.7% seen, 0.04). A 2D map (code proximity Jmax × name coverage) explains every per-package clean number; neither axis alone does.
@@ -1514,7 +1514,7 @@ Per-package F1 at σ=0.70 (baseline → arm1 → arm2):
 
 ## 2026-08-03 — NEW FT DOMAINS (mbedTLS/libsodium/expat): builds + PRE-REGISTERED coverage predictions
 - **Built** (data-eng agent, isolated `ftdomains/`): 44 binaries = 11 tools × O0–O3, GCC 11.4.0 (Ubuntu 22.04, matches paper toolchain), debug+stripped pairs, BAP-lifted, 55,286 function graphs, 44 external-call files, labels. Static linking verified (mbedtls_*/crypto_*/XML_* present in-binary — the librec failure mode avoided).
-- **PRE-REGISTERED coverage predictions** (computed BEFORE any model eval; `results/ndss_prep/ftdomains_coverage_prediction.json`), vs clean train set (49,492 names / 12,187 sub-tokens):
+- **PRE-REGISTERED coverage predictions** (computed BEFORE any model eval; `results/prep/ftdomains_coverage_prediction.json`), vs clean train set (49,492 names / 12,187 sub-tokens):
 
 | package | unique fns | verbatim-seen % | composable % | OOV % | predicted outcome |
 |---|---|---|---|---|---|
@@ -1525,26 +1525,26 @@ Per-package F1 at σ=0.70 (baseline → arm1 → arm2):
 - **This is a falsifiable out-of-sample test of the coverage framework** (which so far only fit in-sample on the 7 xproj pkgs): predicted ORDER expat > libsodium > mbedtls. If measured F1 follows, the coverage columns become a validated deployability predictor; if not, the framework is weaker than claimed and we report that.
 - Second pre-registered prediction (R3a): prefix forcing should help mbedtls most (72% of GT names start `mbedtls_`, prefix is OOV→char-fallback so only FORCED decoding can reach it), some for libsodium (~40% `crypto_`), little for expat (25.2%), and the gate must stay SHUT on dash/tengine/nginx118/angie/gettext/psmisc/recutils (zero false positives at min_count=12/dominance=1.5/imports=subtract).
 
-## 2026-08-03 — Clang-in-training feasibility audit (answer: not before NDSS)
+## 2026-08-03 — Clang-in-training feasibility audit (answer: not before an earlier venue)
 - **Inventory:** ALL existing Clang data is eval-package data — data_clang (dash/gettext/psmisc/recutils = FT eval), data_clang_train (angie/nginx118/tengine = NCT eval, + lua), clang_o1o3 (same 7 xproj pkgs). Only **lua** (~2K fns) is clean Clang training material. Adding Clang to training therefore requires a compile campaign over the 77 training packages (+ local-only BAP lifting), not a config change.
 - **CORRECTION to the two-point Clang claim:** verified `clang_leaky_ws/data/split_assignments.json` — the June mixed model did NOT train on Clang nginx118/angie/tengine (held out), but DID train on Clang `nginx` (older upstream, 2 bins). So its NCT "parity" (0.808 vs 0.833) rides the SAME nginx-version-overlap channel as our GCC NCT number. Both are clean in the same imperfect sense — state it that way in the paper; do not imply the Clang comparison is stricter than the GCC one.
 - **Decision:** keep zero-shot degradation as the headline compiler result (more informative + actionable than parity); defer a fully-clean train-compiler × test-compiler 2×2 to FSE. Rationale also includes the corpus-expansion negative result (curation > scale) and opportunity cost vs R1/R3a which target the deeper FT/OOV bottleneck.
 
 ## 2026-08-03 — CORRECTION: libsodium + expat are TRAINING packages, not new FT domains
-- Checked `data/ndss_strict_split.json`: **libsodium in train (10 bins), expat in train (4 bins), mbedtls nowhere.**
+- Checked `data/strict_strict_split.json`: **libsodium in train (10 bins), expat in train (4 bins), mbedtls nowhere.**
 - Their pre-registered "coverage predictions" (libsodium 38.1% verbatim, expat 20.7%) were high BECAUSE they are training packages — I measured the overlap and failed to interpret it. **Only mbedTLS (0.1% verbatim, 83.4% OOV) is a genuine new far-transfer domain.**
 - Reclassification: libsodium/expat become **positive controls** (same package, independently rebuilt+stripped by us → should score HIGH; if they don't, the eval pipeline is broken). Still useful, but NOT evidence of domain diversity for Reviewer A.
 - TODO: build 2 genuinely-unseen replacement domains — check candidates against the 79-package train list FIRST this time.
 - Lesson for the framework: coverage % is also a *leakage detector* — an unexpectedly high overlap on a supposedly-new package is a red flag to check the split.
 
 ## 2026-08-03 — Clang training corpus: DECISION REVERSED (build it)
-- Earlier call ("not before NDSS") was made on cost grounds and was too quick. Two facts change it: (1) **87 source tarballs already local** in `build_tmp/` — the training packages' sources are in hand; (2) the campaign is **local CPU** (compile→strip→BAP→graphs) while R1/R3a occupy **HPC GPU** — no critical-path competition; today's 44-binary ftdomains run took ~2h unattended.
+- Earlier call ("not before an earlier venue") was made on cost grounds and was too quick. Two facts change it: (1) **87 source tarballs already local** in `build_tmp/` — the training packages' sources are in hand; (2) the campaign is **local CPU** (compile→strip→BAP→graphs) while R1/R3a occupy **HPC GPU** — no critical-path competition; today's 44-binary ftdomains run took ~2h unattended.
 - Design (user's, and it is the correct one): Clang builds of TRAIN packages → train; Clang builds of EVAL packages → test only; never mix. Same discipline as GCC.
 - Payoff: replaces June's leaky-model parity claim with a fully-clean two-point result under our own strict protocol — the strongest possible answer to Reviewer B's shepherding item ("A different compiler?").
 - Why zero-shot Clang works at all (0.44 not 0.0): the model consumes BAP-IR instruction TYPES over a CFG, not bytes; the IR flattens instruction selection/regalloc/scheduling. The residual ~50% gap = what the IR does NOT flatten (inlining decisions, CFG shape, call idioms). The zero-shot number is thus a direct measurement of IR compiler-agnosticism — the claim B said we asserted without validating.
 
 ## 2026-08-03 — Reviewer-B intent analysis (compiler diversity): train+eval, not eval-only
-Close reading of R#4004B decides the Clang design question:
+Close reading of [earlier review] decides the Clang design question:
 - His comparison anchor is a **dataset**: "BLens & XFL both use the Punstrip dataset which ... does include both gcc and clang as compilers" — Punstrip is the corpus those works TRAIN AND TEST on. Our dataset being less diverse than prior work's is the complaint.
 - Verb is "**include** a different compiler"; shepherding item is the bare "A different compiler?" — no request for a transfer study.
 - He disclaims wanting exhaustive matrices ("not convinced of the need to evaluate on a combination of *all the possibilities* ... at least *some* diversity").
@@ -1618,7 +1618,7 @@ Mechanics verified: 100% of predictions carry the forced prefix (1194/1194, 1197
 - **Position (defensible, must be stated explicitly in the paper's protocol section):** cross-project generalization concerns predicting names for code whose names were never taught. Unlabeled exposure to the target binary is a legitimate deployment setting — an analyst holding a stripped binary can self-supervise on it; they cannot obtain its symbols. This is transductive learning, not label leakage.
 - Supporting evidence for the distinction: 2×2 factorial gives pretraining only +0.031 at 25M, whereas removing SUPERVISION on dash collapsed 0.815→0.126. Labels carry essentially all the signal.
 - **ACTION: add to paper §4/protocol —** "Self-supervised pretraining uses the full binary corpus including cross-project packages (code only, no name labels); supervised training excludes them entirely." Omitting this would be a second Table-11-class error.
-- Optional stricter variant (FSE-tier, not NDSS): split-filtered pretraining to quantify the transductive contribution.
+- Optional stricter variant (FSE-tier, not an earlier venue): split-filtered pretraining to quantify the transductive contribution.
 
 ## 2026-08-04 — MIXED GCC+CLANG MODEL: RESULTS (jobs 1157663 train / 1157801 xproj / 1157802 clang matrix)
 **Training:** 50 epochs, best Val F1 **0.5020** (clean GCC-only baseline: 0.5033) — no degradation from adding 97,619 Clang functions.
@@ -1764,12 +1764,12 @@ O2 was measured in 1157405; this run adds O0/O1/O3. Forced-prefix compliance 100
 
 ## 2026-08-05 — NEW UNSEEN DOMAINS #2: lmdb (database) + jansson (parser)
 Answers Reviewer A's "two or three qualitatively different domains" — with mbedTLS (crypto) we now have THREE distinct categories.
-- **Novelty gate (hard requirement after the libsodium/expat failure):** verified absent from ALL of (a) `data/ndss_strict_split.json` all 5 buckets, (b) `clang_train/bins` 21 pkgs, (c) `data/labels/` GCC corpus.
+- **Novelty gate (hard requirement after the libsodium/expat failure):** verified absent from ALL of (a) `data/strict_strict_split.json` all 5 buckets, (b) `clang_train/bins` 21 pkgs, (c) `data/labels/` GCC corpus.
   - **Near-miss caught: `zstd`** passed (a) but was disqualified by (c) — labels already exist. Same class of gap that let libsodium/expat through. Also rejected: sqlite, gdbm, libyaml, lz4, zlib, libarchive, curl.
 - **Built:** lmdb 0.9.31 (16 bins) + jansson 2.14 (28 bins), GCC 11.4.0 Ubuntu 22.04.3 (`readelf -p .comment` confirms, matches ftdomains/mbedTLS provenance), O0–O3, static internal linking verified (`mdb_cursor_get`, `json_array_append_new` present in-binary).
 - **Artifacts:** `ftdomains2/{bins,bir,graphs,labels,external,string_lexicon}` — 44 stripped + 44 debug, 44/44 lifted, **9,396 function graphs** (lmdb 3,947 / jansson 5,449), 44 externals, 44 lexicons.
 
-**PRE-REGISTERED coverage prediction** (`results/ndss_prep/ftdomains2_coverage_prediction.json`, computed before any model eval):
+**PRE-REGISTERED coverage prediction** (`results/prep/ftdomains2_coverage_prediction.json`, computed before any model eval):
 | package | unique fns | verbatim % | composable % | OOV % |
 |---|---|---|---|---|
 | lmdb | 70 | 1.4 | 57.1 | 41.4 |
@@ -1796,8 +1796,8 @@ Our BAP-IR lift timing on the corpora built tonight (local WSL2, same hardware f
 - **ACTION:** the paper currently CITES ~180 s/binary for Ghidra decompilation vs ~60 s for BAP. We are now running Ghidra headless ourselves, so instruct the FID-baseline agent to record per-binary wall time (load / auto-analysis / FID pass / export), binary size alongside time, machine context, and whether the DECOMPILER was enabled — decompile is the expensive pass, and analysis-only timing is a LOWER bound on what BLens/SymGen pay and must be labeled as such. Replacing a literature citation with a same-hardware measurement is strictly stronger for Table 5.
 - Note for the table: our lift cost is size-dependent (6 s for ~74 KB utilities, 20 s for ~104 KB distro binaries, minutes for multi-MB), so report a size-stratified figure rather than a single average.
 
-## 2026-08-05 — NON-ML BASELINE: Ghidra Function ID (FID) signature matching (CCS Reviewer C)
-**Scripts:** `scripts/ghidra_fid_scripts/*.java` (ExportFunctions, FidPopulateAll, FidSetOnlyActive/FidSetAllInactive, DecompileAllFunctions) + `scripts/ghidra_fid_baseline.py` / `scripts/ghidra_fid_control_only.py`. **Report:** `results/ndss_prep/ghidra_fid_baseline_report.md`. **Data:** `results/ndss_prep/ghidra_fid_baseline_FINAL.json` + per-fold JSONs. Local only, not committed.
+## 2026-08-05 — NON-ML BASELINE: Ghidra Function ID (FID) signature matching (earlier reviewers)
+**Scripts:** `scripts/ghidra_fid_scripts/*.java` (ExportFunctions, FidPopulateAll, FidSetOnlyActive/FidSetAllInactive, DecompileAllFunctions) + `scripts/ghidra_fid_baseline.py` / `scripts/ghidra_fid_control_only.py`. **Report:** `results/prep/ghidra_fid_baseline_report.md`. **Data:** `results/prep/ghidra_fid_baseline_FINAL.json` + per-fold JSONs. Local only, not committed.
 
 **Two findings before the numbers:**
 1. Ghidra 11.0.3's shipped FID libraries (`vs2012/2015/2017/2019/vsOlder`, x86/x64) are ALL Windows/MSVC-targeted — empirically confirmed **zero** matches on our Linux/GCC ELF corpus (active-by-default vs. explicitly-deactivated give identical results). This is exactly the task's anticipated fallback condition ("FidDb unavailable/empty"), so we built our OWN custom FID database from training-side debug binaries — the correct FLIRT-equivalent experiment.
@@ -1817,7 +1817,7 @@ Control aggregate = exactly 0.000 EM (Ghidra's unaided convention labels like `_
 
 **Baseline 1 (weak default, all 7 xproj packages, contamination-flagged):** recutils ≈68% EM, nginx118 39.4%, angie 39.2%, tengine 100.0% (vacuous, §caveat above) — report ONLY with the `.dynsym`-leak caveat attached; these are NOT a fair "Ghidra performance" number.
 
-**Timing (Table 5, same WSL2/Ryzen 5 7535HS hardware as the BAP measurements above):** analysis-only (no decompile, no custom FID — the fair BAP-lift comparison point) mean 18.53s, range 6.55s (14KB) – 32.03s (962KB), n=7, fixed per-invocation overhead ≈5.8s + size-scaling remainder. **This roughly matches BAP's per-binary cost at comparable sizes** (BAP ~6-20s for 74-104KB vs Ghidra ~7.75-13.68s for 32-166KB — same order of magnitude for pure lift/analysis). The gap opens at the decompile step: separately measured `DecompInterface.decompileFunction()`-on-every-function (the step BLens/SymGen need, ours never does) adds 31–83% wall time, nearly **doubling** the largest binary (nginx118: 27.67s→50.76s). Full breakdown: `results/ndss_prep/ghidra_timing.json`.
+**Timing (Table 5, same WSL2/Ryzen 5 7535HS hardware as the BAP measurements above):** analysis-only (no decompile, no custom FID — the fair BAP-lift comparison point) mean 18.53s, range 6.55s (14KB) – 32.03s (962KB), n=7, fixed per-invocation overhead ≈5.8s + size-scaling remainder. **This roughly matches BAP's per-binary cost at comparable sizes** (BAP ~6-20s for 74-104KB vs Ghidra ~7.75-13.68s for 32-166KB — same order of magnitude for pure lift/analysis). The gap opens at the decompile step: separately measured `DecompInterface.decompileFunction()`-on-every-function (the step BLens/SymGen need, ours never does) adds 31–83% wall time, nearly **doubling** the largest binary (nginx118: 27.67s→50.76s). Full breakdown: `results/prep/ghidra_timing.json`.
 
 **Pitfall logged for reproducibility:** `FidFileManager` persists active/inactive FID state to `~/.ghidra/.../preferences`, global across headless invocations regardless of project — populating fold B's DB does not deactivate fold A's. Caught this contaminating an early recutils/nginx118/angie/tengine control pass (psmisc-holdout DB still active); fixed by always calling explicit `FidSetAllInactive`/`FidSetOnlyActive` before any FID-state-sensitive pass, and the numbers above are from the corrected reruns.
 
@@ -1915,7 +1915,7 @@ Seed-43 replicate of the mixed GCC+Clang model, identical recipe except seed. Tr
 **Still unreplicated:** the compiler-invariant ENCODER arm (+0.008) has one seed only and must remain labelled suggestive.
 
 ## 2026-08-05 — ENCODER PROBE: ext-call shortcut hypothesis (jobs 1160244, 1160267; measurement only, nothing retrained)
-Scripts `scripts/probe_encoder.py` + `scripts/probe_pretrain_pairs.py` on `best_model_paper_clean.pt` with its own split (`split_assignments_paper_clean_strict_idx.json`, passed explicitly — no split file touched). 243,289 clean-train embeddings, 13,581 cross-project functions (graph-sourced, all 7 pkgs), 400K pairs/group, 6,000 pretraining pairs. Full write-up: `results/ndss_prep/probe_encoder.md`; raw JSON in `results/ndss_prep/`.
+Scripts `scripts/probe_encoder.py` + `scripts/probe_pretrain_pairs.py` on `best_model_paper_clean.pt` with its own split (`split_assignments_paper_clean_strict_idx.json`, passed explicitly — no split file touched). 243,289 clean-train embeddings, 13,581 cross-project functions (graph-sourced, all 7 pkgs), 400K pairs/group, 6,000 pretraining pairs. Full write-up: `results/prep/probe_encoder.md`; raw JSON in `results/prep/`.
 
 **VERDICT: shortcut CONFIRMED at the embedding level, PARTIAL at the objective level — ext calls are the *second* strongest shortcut; bag-of-tokens is stronger.**
 
@@ -1945,7 +1945,7 @@ Also flagged: groff O0/O2 graphs are 95% byte-identical (gnuchess 80%, mailutils
 **Actions, in expected-value order:** (1) rebuild parse_bap graphs for dash/gettext/psmisc/grep/sed and re-run FT eval; (2) correct the ENCODER INSTABILITY entry per finding 4 and D2; (3) fix the collate offset and retrain; (4) **hard-negative mining keyed on token-bag similarity, not ext-call similarity** — this is the one objective change the probe supports; (5) deprioritize ext-call masking augmentation (removes an AUC-0.78 feature absent from 42% of pairs, leaves the AUC-0.88 one).
 
 ## 2026-08-05 — ENCODER PROBE: verdict + THREE findings that change the diagnosis (jobs 1160244, 1160267)
-Full write-up: `results/ndss_prep/probe_encoder.md`. Scripts: `scripts/probe_encoder.py`, `probe_pretrain_pairs.py`.
+Full write-up: `results/prep/probe_encoder.md`. Scripts: `scripts/probe_encoder.py`, `probe_pretrain_pairs.py`.
 
 **(A) Shortcut CONFIRMED at the embedding level, but the PRIMARY shortcut is token-bag, not ext-calls.**
 - Standardized OLS betas of cosine on [ext-Jaccard, block-ratio, name-F1]: train 0.349/0.066/0.244; NCT 0.571/0.124/0.098; dash+gettext+psmisc 0.383/0.139/**0.015** (ext beta 25× name beta).
@@ -2092,7 +2092,7 @@ Unlogged results existed on HPC (`results_full_ours_5newpkg`, 3,709 predictions)
 - Full-set clean-7 numbers (own populations, before matching): SymGen n-wt **0.630** (18,944 fns; this is where the remembered "0.630" comes from — it was always the clean number), BLens ~0.44 (19,337 fns), ours 0.550 (13,581 fns). These are NOT comparable across systems — see matched subset below.
 
 ## 2026-08-05 — MATCHED-SUBSET CLEAN-7 COMPARISON (identical functions, identical metric) — the paper table
-`scripts/matched_subset_clean7.py`; JSON: `results/ndss_prep/matched_subset_clean7.json` (= HPC strlex_ws/results/ndss_prep_matched_subset_clean7.json). Join key (binary, GT name); ours = sigma-0.70 hybrid per-function predictions; BLens scored against its own normalized targets (it trains in a normalized name space: quotearg→quote_argument, aux→auxiliary, long names truncated — scoring it on raw names would undercount it; this is the charitable choice and matches its paper's protocol).
+`scripts/matched_subset_clean7.py`; JSON: `results/prep/matched_subset_clean7.json` (= HPC strlex_ws/results/strict_prep_matched_subset_clean7.json). Join key (binary, GT name); ours = sigma-0.70 hybrid per-function predictions; BLens scored against its own normalized targets (it trains in a normalized name space: quotearg→quote_argument, aux→auxiliary, long names truncated — scoring it on raw names would undercount it; this is the charitable choice and matches its paper's protocol).
 
 **ours vs SymGen (7,323 shared real functions; NCT+recutils only — SymGen's FT set is vacuous):**
 | pkg | n | ours-base | ours-clanginv | SymGen |
@@ -2140,7 +2140,7 @@ This gives SymGen the same task our model faces on FT (internal functions, no na
 The miner's >1%-unreadable tripwire fired: 22,713/189,571 (12%) of the LOCALLY-built token-vector cache's graph paths don't exist in strlex_ws's graph tree (local and HPC corpora have drifted). Fix in progress: rebuild `hard_neg_token_vectors.npz` ON HPC from strlex_ws's own match_index/split (local npz kept as `.LOCAL.npz.bak`), then resubmit. Cost of the discipline so far: three aborted-in-minutes submissions instead of three silent 8-hour nulls.
 
 ## 2026-08-05 — EVIDENCE-YIELD DIAGNOSTIC: how much of the answer is in the target binary itself?
-Gate measurement for the composition/OOV brainstorm's top idea (evidence-anchored lexicon biasing). `scripts/evidence_yield_diagnostic.py`; JSON `results/ndss_prep/evidence_yield.json`. Evidence pool per stripped binary = `strings -a -n 3` tokens + dynsym-defined names + import names, sub-tokenized with our own name tokenizer; GT = labels, clone-normalized.
+Gate measurement for the composition/OOV brainstorm's top idea (evidence-anchored lexicon biasing). `scripts/evidence_yield_diagnostic.py`; JSON `results/prep/evidence_yield.json`. Evidence pool per stripped binary = `strings -a -n 3` tokens + dynsym-defined names + import names, sub-tokenized with our own name tokenizer; GT = labels, clone-normalized.
 | package | names | verbatim name in strings | verbatim dynsym | mean sub-token coverage | fully evidence-composable | ≥50% coverage |
 |---|---|---|---|---|---|---|
 | mbedtls | 35,432 | 8.7% | 0% | **0.905** | **68.6%** | 98.4% |
@@ -2249,7 +2249,7 @@ Continued-pretrain encoder (NO mined negatives) → full clean FT (best Val F1 0
 **Reading:** mere continuation buys ~+0.9pp, concentrated on NCT (+0.012–0.024) and psmisc; FT packages flat/negative (dash −0.001, gettext −0.003). **This resets the bar for the hardneg arm: gate 2 requires beating 0.5532 (the placebo), not 0.5441 (the old baseline) — and specifically moving FT, which continuation alone did not.** Without this control, a hardneg 0.553 would have masqueraded as a win. Hardneg FT at epoch 30 shows Val F1 0.5057 vs control's 0.5026 at the same epoch (+0.003); its eval (1164939) lands ~10:00 ET.
 
 ## 2026-08-06 — STRING-HOMOLOG RETRIEVAL DIAGNOSTIC (FT priority, user decision): real signal, attribution-bounded
-`scripts/string_homolog_diagnostic.py` → `results/ndss_prep/string_homolog_diagnostic.json`. Index = 55,663 named strict-train functions with attributed strings (815 binaries incl. busybox×4); queries = FT xproj functions with ≥1 attributed string ≥6 chars; rarity df ≤ K over index names.
+`scripts/string_homolog_diagnostic.py` → `results/prep/string_homolog_diagnostic.json`. Index = 55,663 named strict-train functions with attributed strings (815 binaries incl. busybox×4); queries = FT xproj functions with ≥1 attributed string ≥6 chars; rarity df ≤ K over index names.
 | pkg | fns w/ attributed strings | cov@10 | exact names available | oracle F1@10 (over covered slice) |
 |---|---|---|---|---|
 | dash | 98 (~10% of pkg) | 52% | 23 | 0.248 |
@@ -2363,7 +2363,7 @@ Churn vs control: net-negative nearly everywhere (nginx118 353↑/577↓, tengin
 **Standing results: best model = CONTROL RUN, clean-7 0.5532.** No Clang eval for the aux variant (it is not the reported model); the best-vs-final checkpoint comparison is moot at −0.027. RECOMMENDATION: freeze experiments, pivot to writing — the story is complete and every claim in it is measured.
 
 ## 2026-08-07 — CALL-GRAPH ALIGNMENT PROBE (idea #1, dash↔busybox, CPU, no training): PROMISING — clears its kill threshold
-`scripts/probe_callgraph_alignment.py` → `results/ndss_prep/callgraph_alignment_probe.json`. Seeded graph matching between dash_dash_O2 (231 fns, 229 named) and busybox_busybox_O2 (2,406 fns, 2,379 named): seeds = mutual-best ext-call Jaccard ≥0.6 (exact-multiset uniqueness gave only 2 seeds — insufficient to bootstrap; mutual-best gives 24), then 5 rounds of neighbourhood propagation (0.6·topology + 0.25·ext-Jaccard + 0.15·size) with greedy assignment above 0.35.
+`scripts/probe_callgraph_alignment.py` → `results/prep/callgraph_alignment_probe.json`. Seeded graph matching between dash_dash_O2 (231 fns, 229 named) and busybox_busybox_O2 (2,406 fns, 2,379 named): seeds = mutual-best ext-call Jaccard ≥0.6 (exact-multiset uniqueness gave only 2 seeds — insufficient to bootstrap; mutual-best gives 24), then 5 rounds of neighbourhood propagation (0.6·topology + 0.25·ext-Jaccard + 0.15·size) with greedy assignment above 0.35.
 | metric | value |
 |---|---|
 | name-reachability ceiling (dash names present in busybox) | **52.4%** (120/229) |
@@ -3305,9 +3305,9 @@ vastly more parameters and being trained end-to-end.
 **VERDICT: complementarity is SUBSTANTIAL. N4 token fusion is justified.** No gate, router, or arbiter
 is built or claimed. This is the first clearly positive, fairly-measured result of the entire
 programme, and it directly supports contributions C4 and C5 of the plan's paper structure.
-Deliverable: `results/NDSS_DUAL_HEAD_EVAL.md`.
+Deliverable: `results/EARLIER_DUAL_HEAD_EVAL.md`.
 
-## 2026-08-09 — N4 CONSERVATIVE TOKEN FUSION (job 1168953): FAIL. Dual outputs stay separate. NDSS system FROZEN.
+## 2026-08-09 — N4 CONSERVATIVE TOKEN FUSION (job 1168953): FAIL. Dual outputs stay separate. an earlier venue system FROZEN.
 `tau_C` tuned on validation only (with same-binary-masked val retrieval) → **0.85**, i.e. the rule is
 gated to fire rarely. top-1 and top-2 are **identical to 4 decimals**, so a second added token
 essentially never clears 0.85.
@@ -3328,11 +3328,11 @@ between two runs of an otherwise identical configuration. So the fusion gain is 
 the noise floor of the instrument measuring it. Even a nominal pass at this size would not have been
 trustworthy. *(Reproducibility gap worth fixing if these numbers go in the paper: seed the head init.)*
 
-**Per plan §8 and §16: fusion is not adopted, and the NDSS system is FROZEN.** The dual
+**Per plan §8 and §16: fusion is not adopted, and the an earlier venue system is FROZEN.** The dual
 retrieval–composition architecture is retained and both outputs are presented to the analyst; no
 unified prediction is forced merely to claim one. No gate, router, or arbiter is built or claimed.
 
-### Final NDSS system and evidence base
+### Final an earlier venue system and evidence base
 | component | configuration |
 |---|---|
 | recognition head | full 241K index, cosine kNN, BinFilter τ=0.5 — clean-7 **0.5861** |
@@ -3561,7 +3561,7 @@ is verifiable from public model cards plus our checkpoint.
 **Outstanding: BLens parameter count**, needed to complete the table.
 
 ## 2026-08-10 — OPENVOCAB TRACK, Phases 0–1.6 (branch openvocab; jobs 1171204/1171375/1171417)
-Post-NDSS composition program per docs/OPENVOCAB_PLAN.md. All runs on frozen z from
+Later composition program per docs/OPENVOCAB_PLAN.md. All runs on frozen z from
 best_model_cont_control; decoder anchor 0.5330 reproduced in every job; canonical splitter
 v1-canonical-2026-08-10 reproduces the published seen stratum exactly (10,151, 100% agreement).
 
@@ -3759,7 +3759,7 @@ RESULTS (clean-7, n=13,581; in-script strata w.r.t. composer-train names):
 | U1 linear    | 0.348 / 0.307 /  1.8% | 0.307 / 0.280 / 0     | .458/.071/.054/.111 |
 | U2 lex-resid | 0.173 / 0.148 /  0    | 0.168 / 0.148 / 0     | .412/.033/.038/.019 |
 NOTE the in-script NOVEL stratum is vs the 75K composer-train subsample and is inflated by names
-retrievable from the full index. Honest strata (full-training-set, = ndss_dual_head_eval labels):
+retrievable from the full index. Honest strata (full-training-set, = strict_dual_head_eval labels):
 | model | seen n=10,151 | novel_comp n=1,509 | oov n=1,921 |
 | U0 | 0.757 | 0.085 | 0.084 |
 | U1 | 0.377 | 0.091 | 0.105 |
@@ -3986,8 +3986,8 @@ untouched per user constraint) is the main line. Jobs 1176939-1177484; ~50min/ep
 - Persistent cross-mechanism finding: best selector reaches only ~19% of its own candidate oracle — SELECTION from a good inventory is the unsolved sub-problem (matches RARC F4).
 - §38 HARD PIVOT TRIGGERED: raw-evidence composition family CLOSED (no more sparse-scoring/memory/shallow-selector variants). Next head requires a richer semantic modality per spec.
 
-## 2026-08-17 — RESET: branch `dualhead-hydra` cut from `dev` (CCS-era code); Aug-2026 tracks archived
-User directive (Discord 16:28 UTC): archive every Aug experiment (tags archive/unified, archive/openvocab, archive/ndss27, archive/dualspace; result reports copied to results/archive_2026Q3/), return to the CCS-paper code, fix the BAP-pipeline defects, rebuild the dataset, and run fresh dual-head experiments (dual-head narrative must hold; BAP-only, no decompiler, no LLM; simple-yet-novel over bolted-on mechanisms). Plan: docs/DUALHEAD_HYDRA_PLAN.md.
+## 2026-08-17 — RESET: branch `dualhead-hydra` cut from `dev` (earlier code); Aug-2026 tracks archived
+User directive (chat 16:28 UTC): archive every Aug experiment (tags archive/unified, archive/openvocab, archive/earlier27, archive/dualspace; result reports copied to results/archive_2026Q3/), return to the earlier-paper code, fix the BAP-pipeline defects, rebuild the dataset, and run fresh dual-head experiments (dual-head narrative must hold; BAP-only, no decompiler, no LLM; simple-yet-novel over bolted-on mechanisms). Plan: docs/DUALHEAD_HYDRA_PLAN.md.
 Phase-0 audit (results/phase0/AUDIT.md, all 488K local graphs): B1 collate edge misalignment confirmed (tests/test_collate_edges.py FAILS on dev code); B2 dead CALL_<sym> channel in 53 binaries (stale parser; dash/gettext/psmisc/grep/sed/cvs/lighttpd/tinycc); B3 median match rate 0.72 (O1–O3 0.64–0.71) because BAP emitted no sub_ at the label address — .eh_frame FDE starts cover median 99.3% of labelled fns on 30 O1–O3 stripped binaries (bash 22%→100%); 58,367 thunk/body duplicate samples (19%); 55 zero-match binaries; B5 310 opt-pairs ≥0.5 identical (datamash O0=O3, hello, gperf, groff); B6 42 mis-named-sub label-noise samples; B8 414/881 binaries unsplit → silent train.
 Benchmark research (results/phase0/BENCHMARKS_AND_SOTA.md): SymGen x86-64 (Zenodo 15694344) primary external benchmark candidate, SymLM-x64 secondary; XFL/Punstrip/BLens corpus and Epitome data not obtainable.
 
@@ -4010,15 +4010,15 @@ Benchmark research (results/phase0/BENCHMARKS_AND_SOTA.md): SymGen x86-64 (Zenod
 - Canonical dataset home: `$WORKSPACE/relift_ws/data/`; local `data/` is a mirror (synced both ways 2026-08-18).
 - Next: split assignment for new pkgs (nginx family → holdout, GNU *2 siblings, openssl 57K fns, sbase candidates), then parse/graph build (HPC CPU).
 
-## 2026-08-23 — Dataset v2 split policy v3 (agreed on Discord) + P2 launch
+## 2026-08-23 — Dataset v2 split policy v3 (agreed on chat) + P2 launch
 - Policy: three package-disjoint tiers (train / val = 10 whole pkgs / test = 33 whole pkgs, former xproject + reserve pool merged). No in-distribution val/test. Unit = package family (name-overlap ≥0.35 on non-ubiquitous names; names in ≥3 pkgs ignored — otherwise gnulib chained 41 pkgs into one family). Regime tag per test pkg: NCT if family-linked to train OR verbatim-name overlap ≥60% (moved psmisc 64%, diffutils3 98%, cppi 95% to NCT); else FT.
 - Record-level policy (`FunctionDatasetV2.apply_split_policy`, `data.split_policy: v3`): train one sample per (tok_hash,name); val/test drop tok_hash∈train and in_dynsym (kept as strata).
 - Measured (HPC job 1192654, `docs/DATASET_V2_CARD.md`): train 997 bins 434,651 → 190,151 after dedup; val 104 bins 21,982 → 10,617 scored; test 611 bins 362,912 → 268,178 scored (81,988 body-in-train + 12,746 exported dropped). Test regimes: FT 27 pkgs / 263,113 raw fns (name overlap 0.2–35%), NCT 24 pkgs / 99,799 (42–100%). bdb+icu = 44% of raw test → report per-package macro-F1 alongside micro.
 - Votes vocab v2 (train tier only): 8,385 sub-tokens. Split sha256 f0b97bd53277… recorded in checkpoints.
 - Smoke (CPU job 1192658, 7 binaries, 1 epoch): full v2 path OK, policy stats printed, checkpoint written.
-- **P2 launched: HPC job 1192671** — `configs/dualhead_v2_large.yaml` (CCS architecture unchanged, 30.4M params), seed 42, AMP, select on val_xproj, 50 epochs, patience 20. Output `dh2/slurm/p2_1192671.out`, checkpoint `dh2/checkpoints/p2_ccsarch_v2_seed42.pt`. Code git 9163aa1b.
+- **P2 launched: HPC job 1192671** — `configs/dualhead_v2_large.yaml` (earlier architecture unchanged, 30.4M params), seed 42, AMP, select on val_xproj, 50 epochs, patience 20. Output `dh2/slurm/p2_1192671.out`, checkpoint `dh2/checkpoints/p2_ccsarch_v2_seed42.pt`. Code git 9163aa1b.
 
-## 2026-08-23 — P2 RESULT (honest baseline, CCS arch unchanged on dataset v2; HPC 1192671/1192722)
+## 2026-08-23 — P2 RESULT (honest baseline, earlier arch unchanged on dataset v2; HPC 1192671/1192722)
 - Train 190,151 deduped fns, 33.7M params, 50 ep (best ep 43), 339 s/ep. **Val F1 0.114** (greedy, 10 pkgs, 10,617 scored).
 - **TEST (268,178 scored, 50 pkgs, greedy):** micro F1 **0.080** / EM 5.2%; per-package macro F1 **0.306** / EM 24.9%.
   - FT (27 pkgs, 223K fns): micro 0.019 / macro 0.051. NCT (23 pkgs, 45K fns): micro 0.383 / macro 0.605.
@@ -4027,7 +4027,7 @@ Benchmark research (results/phase0/BENCHMARKS_AND_SOTA.md): SymGen x86-64 (Zenod
 - Interpretation: recognizer confirmed at scale (0.53 vs 0.016); the v2 protocol exposes it directly. Old 0.738 headline ≈ seen-name stratum. Files: results/dualhead_v2/p2_eval_greedy.json, p2_preds_greedy.tsv; HPC ckpt dh2/checkpoints/p2_ccsarch_v2_seed42.pt.
 
 ## 2026-08-23 — P2-Baseline diagnosis (frozen encoder, k-NN retrieval head; HPC 1193032)
-- Decision rule (pre-registered on Discord): proceed to P3-DualHead iff hybrid-oracle ≥ decoder+0.03 F1 AND seen-vs-novel AUC ≥ 0.75. **Both PASS on test: +0.033 (0.113 vs 0.080), AUC 0.787** (val: +0.041, AUC 0.731 — marginal).
+- Decision rule (pre-registered on chat): proceed to P3-DualHead iff hybrid-oracle ≥ decoder+0.03 F1 AND seen-vs-novel AUC ≥ 0.75. **Both PASS on test: +0.033 (0.113 vs 0.080), AUC 0.787** (val: +0.041, AUC 0.731 — marginal).
 - Retrieval alone > decoder already: test micro 0.101 vs 0.080, macro 0.351 vs 0.306; seen-name 0.699 vs 0.526 (+0.17 — recovers most of the decoder's "knows the name but doesn't say it" failures); NCT 0.506 vs 0.383. Novel-name: both ≈0.016 (dead, as established — contribution there is abstention only).
 - Perfect-router ceiling (hybrid-oracle): test 0.113 micro / 0.375 macro → router headroom over retrieval-alone is +0.011 micro / +0.024 macro. Top5-oracle 0.127 → rerank headroom similar.
 - Router features work: sim1 AUC retrieval-correct 0.860; seen-vs-novel 0.787; margin AUC (retrieval-vs-decoder wins) only 0.617 (weak — need richer features for head choice).
@@ -4043,7 +4043,7 @@ Benchmark research (results/phase0/BENCHMARKS_AND_SOTA.md): SymGen x86-64 (Zenod
 ## 2026-08-24 — P3-DualHead router v2 (full features; HPC 1193224). Head-choice CLOSED, abstention axis STRONG.
 - Features: sim1, margin, ext_jacc(top-1 nbr), str_jacc, d_conf, d_len, n_ext, n_str, n_blocks. Trained on val only.
 - Head-choice: router still picks retrieval 100% of the time (Δ vs best single = 0.0 on val AND test). With 9 features the 4% decoder-wins set is NOT identifiable → learned head-choice gate FAILS definitively on this encoder. Dual-head as "pick per function" = honest negative result.
-- Abstention/calibration (the win): AURC 0.7075 (vs sim1-ranking 0.7726, unranked 0.899); **ECE 0.0059** (old CCS heads: ≥0.56 — calibration fixed by 2 orders of magnitude). Selective F1 on test: **5% coverage 0.960, 10% 0.700, 20% 0.407**, 30% 0.291, 50% 0.188, full 0.101. Val: 5% 0.964, 10% 0.883.
+- Abstention/calibration (the win): AURC 0.7075 (vs sim1-ranking 0.7726, unranked 0.899); **ECE 0.0059** (old earlier heads: ≥0.56 — calibration fixed by 2 orders of magnitude). Selective F1 on test: **5% coverage 0.960, 10% 0.700, 20% 0.407**, 30% 0.291, 50% 0.188, full 0.101. Val: 5% 0.964, 10% 0.883.
 - Final P3 system = retrieval + calibrated confidence + abstention ("selective name recovery"); decoder relegated to a compared baseline head. results/dualhead_v2/router_v2.json.
 
 ## 2026-08-24 — P4-ExternalBaselines: SymGen interim-C row (existing LoRA, 24 clean FT pkgs; HPC 1193501/1193508)
@@ -4750,7 +4750,7 @@ Corrected costs vs. last night's estimate: Punstrip-train = 378K rows (2x our co
 ≈ 40 h on 4x80 GB (micro 8) or ≈ 98 h on 4x40 GB (micro 2, 119 s/step measured Aug) → checkpoint-resume chain required. BLens Zenodo
 artifact has NO embeddings (only records/tokenizer/logs/strict_setting) → retrain needs Ghidra→CLAP→PalmTree on all 9,648 bins
 (~1 day) + COMBO 80 ep + LORD 80 ep on 2x rows (~3 GPU-days); DEXTER not reproducible → CLAP+PalmTree ablation only; label space
-choice (their canonical 1024 vs raw-subtoken refit) put to user as 2a/2b/2c (Discord 16:10 ET). BLens recipe prep delegated (no GPU).
+choice (their canonical 1024 vs raw-subtoken refit) put to user as 2a/2b/2c (chat 16:10 ET). BLens recipe prep delegated (no GPU).
 SymGen inputs (punstrip/scripts/build_symgen_punstrip.py, local copy scripts/punstrip/): rows = punstrip/data/{train,test}.jsonl,
 code = raw Ghidra decomp (decomp/json, NO module-context digest), Ghidra name masked at every occurrence (word-boundary; first
 build wrongly dropped 4,079/275 rows whose Ghidra name survived as a substring of a longer identifier — fixed), output = raw GT name.
@@ -4776,7 +4776,7 @@ FINDING: BL-S / BL-A columns are NOT feature ablations (evaluator_c1.py: BLens s
 settings) — earlier table labels "(BLens ablation)" were wrong; our retrain row = "BLens, CLAP+PalmTree, no DEXTER, ablation
 schedule" and must be compared with the paper's no-DEXTER ablation. Jobs: ghidra_array 1287979[0-5] (6 CPU shards x14 Ghidra,
 ~1.5 h) → encode_clap 1287980 (afterok, a100_40g, ~5 h). Next after ghidra: make_pt_chunks.py 48 → palmtree_array (48x a100_10g)
-→ palmtree_merge → train (USER-GATED: 2a original tokenizer / 2b raw-subtoken refit / both / skip; asked on Discord 16:35 ET).
+→ palmtree_merge → train (USER-GATED: 2a original tokenizer / 2b raw-subtoken refit / both / skip; asked on chat 16:35 ET).
 **SymGen leg 1 (1287903) audit 16:40 ET:** tokenization (Map, 16 procs) 12.6 min; training loop at **118.6 s/step, 2,953 steps**
 (378,060/128), loss 2.31 @ step 10, lr warmup; 4 ranks ~90% CPU, ~49 GB GPU mem each (MIG-shared physical view), host 455 GB free.
 Projection: ~890 steps per 30 h leg, checkpoint every 200 → legs bank 800/1600/2400/2953 → adapter ≈ 2026-09-20 ~02:00 ET;
@@ -4853,7 +4853,7 @@ published BLens csv in the headline table; published model stays the reference. 
 precomputed ablation logs data/logs/blens/V11-PROJECTS-...-Clap+Palmtree/ (+ CLAP, DEXTER, PALMTREE, C+D, P+D, NO+COCA, SIMPLE)
 → extracting C+P + main logs and the original test pickle to rescore their C+P on our identical key set (in progress). NOTE:
 baselines/blens_user_env/blens_data/xflBlensXProjectData is OUR-corpus pickle (278,428/7,826/19,406), not Punstrip's.
-Discord: status 21:03 ET, full table 21:12 ET.
+chat: status 21:03 ET, full table 21:12 ET.
 **BLens paper ablation logs rescored on OUR key set (job 1306967, rc=0, 22:0x ET):** extracted from Zenodo data.tar.gz →
 baselines/blens_user_env/zenodo_logs/{data/xflBlensXProjectData, data/logs/blens/…}. Original Zenodo test list = 23,875 records,
 (binpath,vaddr) order IDENTICAL to our rebuilt pickle (394,985/18,081/23,875 vs ours 378,189/18,047/23,875 train/val) → positional
@@ -4868,7 +4868,7 @@ For the paper: use THEIR precomputed C+P / C+P+D logs as the "no-DEXTER" referen
 only as a reproducibility footnote. Local: results/punstrip/blens_paper_ablation_logs_score_report.json.
 
 ## 2026-09-23 — FSE 2027 paper draft v0 + per-package table for the adopted single-backbone system (job 1313086)
-User request (Discord 10:12 ET): draft the FSE version of the paper. Written fresh as paper/fse/paper_fse.tex (acmsmall review
+User request (chat 10:12 ET): draft the FSE version of the paper. Written fresh as paper/fse/paper_fse.tex (acmsmall review
 template, acmart v2.21 generated from source; 19 pp incl. refs+appendix, body ends p16), mirrored to ~/cs785-paper-repo/fse on
 branch fse27 (local commits only). Per-package/strata scorer `dh2/per_pkg_single_backbone.py` (MLP router recipe of
 routed_r_breakdown.py; a100_20g slice, job 1313086 rc=1 only in the final print — JSON written): adopted system on test
@@ -5355,14 +5355,14 @@ Local router refit (same recipe, seed 42) reproduces routed fn F1 0.2374 (paper 
    router share to R 0.6% → 27% (d9) → 89% (d10); routed ≥ max(R,G) in every decile (d9: 0.260 vs 0.227/0.190). Finer bins: crossover at s1 ≈ 0.96–0.97.
    Within seen names R>G from decile 2 up; within novel names G>R everywhere. 2D grid: at s1≥0.95, c_gen≥0.8 R 0.833 ≈ G 0.846 (router 66% R);
    c_gen 0.2–0.5 R 0.269 vs G 0.104 (router 63% R). Verdict: threshold-like crossover, promote as table (10 deciles too flat for a line plot).
-   CANONICAL rerun (Wulver job 1356526, final_system_tables.py DUMP_ONLY=1 → fnrecords_cg.tsv; novelty_canonical.py → novelty_canonical.json):
+   CANONICAL rerun (the HPC cluster job 1356526, final_system_tables.py DUMP_ONLY=1 → fnrecords_cg.tsv; novelty_canonical.py → novelty_canonical.json):
    routed 0.2372 / route 15.1% reproduced. Matched-name: 395 names, 2,064 FT (27 pkgs) / 2,682 RST (17 pkgs); retrieval F1 0.669 vs 0.909, Δ +0.240 CI [0.197, 0.283];
    EM 0.640 vs 0.900; s1 0.950 vs 0.977; RST>FT 143 / tie 231 / FT>RST 21; generation 0.487 vs 0.680. Crossover deciles: G leads 1–8 (Δ −0.09…−0.14), d9 0.190/0.227/0.259 (31% to R), d10 0.877/0.690/0.878 (89% to R).
    Paper v4.5c (2026-09-29): both in RQ2 (matched-name text + Table 7 tab:crossover, 4 pooled decile rows); two-factor framing; selective naming secondary; old leakage table removed; text+back matter end p.18.
 
 ## 2026-09-29 — FREEZE before ext-call reliability experiments (user plan hydra_extcall_paradox_novelty_experiment_plan.md)
-Baseline = paper v4.5c + caller/callee system. Tags: code `hydra-v4.5c-final-system` (6cab060), paper `paper-v4.5c` (NJIT 758b814), anon acb0eea.
-Wulver snapshot /project/hz79/_shared/cs785/snapshots/hydra_v45c_20260929/ (2.8 GB): gen ckpt a4_codet5p220m_ctxcallgraph_dm_v1/best, Punstrip ckpt a4_punstrip_ctxcallgraph_v1/best,
+Baseline = paper v4.5c + caller/callee system. Tags: code `hydra-v4.5c-final-system` (6cab060), paper `paper-v4.5c` ([anonymised] 758b814), anon acb0eea.
+the HPC cluster snapshot /path/to/workspace/snapshots/hydra_v45c_20260929/ (2.8 GB): gen ckpt a4_codet5p220m_ctxcallgraph_dm_v1/best, Punstrip ckpt a4_punstrip_ctxcallgraph_v1/best,
 c_lmemb_knn_cg embeddings, prediction dumps, system_cg, ctx_layout JSONs, baseline_protocol_v2 manifests, scripts, MANIFEST.sha256.
 Saved PDF paper/fse/hydra_fse_baseline_pre_extcall_2026-09-29.pdf sha256 4b0191bcd24f74b5f5b1686af67cd07687a2e26412d66dc229e9fa18c1069cb5.
 Analysis of the plan: results/dualhead_v2/final_cg/EXTCALL_PLAN_ANALYSIS_20260929.md (verdict: post-submission study, ~155 A100-h, 3–5 weeks; Stage-0 inference knockouts first).
@@ -5378,7 +5378,7 @@ Variants: empty (A0) / strings (A1: neighbour string tokens only) / calls (A2: n
 Recipe unchanged: CodeT5+ 220M, bs4 x accum8, bf16, max-src 1280, 3 epochs, eval-every 2000, seed 42; dev scored with a4_predict.py.
 Stage 0 diagnostic (no training): frozen head on the official val tier with digest rewritten (strings-only / calls-only / empty / body library calls masked).
 Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch,stage0_knockout.py,stage0_knockout.sbatch,stageA_analyze.py}. Build job 1356627 (general, CPU).
-   RESUBMITTED 2026-09-29 21:50 ET on course_gpu (hz79 queue ~95 deep; hz79 jobs 1356633–1356645 cancelled): jobs 1356797–1356808 = f1..f3 × empty/strings/calls/callgraph,
+   RESUBMITTED 2026-09-29 21:50 ET on course_gpu (account queue ~95 deep; account jobs 1356633–1356645 cancelled): jobs 1356797–1356808 = f1..f3 × empty/strings/calls/callgraph,
    a100_10g slices, --bs 2 --accum 16 (effective batch 32 as before), bf16, 2 CPU / 16 GB / 20 h (billing budget 150K min, 124K left); measured 100 steps / 6 min → ~16 h per run.
    Stage-0 knockout job 1356718 (course_gpu). Scripts: stageA_train_course.sbatch, stage0_knockout_course.sbatch.
    STAGE 0 RESULT (job 1356718, frozen a4_codet5p220m_ctxcallgraph_dm_v1, official val 10,617 fns; fn/pkg; FT 7 pkgs, RST 3):
@@ -5392,7 +5392,7 @@ Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch
    2026-09-30 01:50 ET: 9 jobs ~4.3K/15.6K steps (≈15.5 h); 1356799 (f1 calls), 1356802 (f2 strings), 1356807 (f3 calls) on slower slices ≈19.9 h vs 20 h limit (course QOS denies extension).
    Fallbacks 1357713/14/15 (afternotok) predict dev with the last saved best checkpoint (saved every 2K steps) if the training times out — flag as deviation if used.
 
-## 2026-09-30 04:40 ET — Study 1: CCS TARGET ext-call paradox replication (user instructions "Re-Test the CCS External-Call Paradox")
+## 2026-09-30 04:40 ET — Study 1: earlier TARGET ext-call paradox replication (user instructions "Re-Test the earlier External-Call Paradox")
 Stage A (neighbour digest variants) renamed Study 2: Neighbor External-Call Transfer Study; kept running unchanged.
 Study 1: E_i = dynamic FUNC imports of the stripped ELF (readelf .dynsym UND). T1 = current input; T0 = imported names in the TARGET body -> EXT_CALL
 (outside string/char literals; digest, strings, internal calls unchanged); same transform train/val/eval. SEEN/ID = one held-out build of 30% of
@@ -5401,13 +5401,13 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    BUILD 1357865 OK: imports for 1,670 binaries (none empty). ID = 59 held-out builds of 59 programs (20 packages; libxml2 3,760 fns), raw 8,444 → 7,306 after dedup (−857 body-in-train, −281 dynsym); ID seen share 94.6%.
    Reduced train 181,689 rows (vs 190,133). Target ext-call presence: train 45%, val 55%, ID 42%, test 36% of functions; mean sites 2.6 / 4.3 / 2.8 / 1.5.
    JOBS: seed 42 course_gpu T1 train 1357866 → predict 1357867; T0 train 1357868 → predict 1357869 (bs2×16).
-         seeds 123/7 hz79 gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
-   05:05 ET: hz79 gpu queue opened; seed 42 moved to hz79 as well (T1 1357877, T0 1357878; course 1357866–69 cancelled before any checkpoint). All 6 Study-1 runs now
+         seeds 123/7 account gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
+   05:05 ET: account gpu queue opened; seed 42 moved to account as well (T1 1357877, T0 1357878; course 1357866–69 cancelled before any checkpoint). All 6 Study-1 runs now
    on full A100s with the adopted recipe (bs4×8), ~2.15 min/100 steps → ~6.2 h train + ~1.5 h scoring; ETA ~12:30 ET.
-   CORRECTION: clock times labelled "ET" in the Stage A / Study 1 entries of 2026-09-29/30 are UTC (Discord timestamps). ET = UTC−4.
+   CORRECTION: clock times labelled "ET" in the Stage A / Study 1 entries of 2026-09-29/30 are UTC (chat timestamps). ET = UTC−4.
    06:30 UTC: Study 1 steps 4.8–5.2K/17K; interim val_sub (official val, 4K rows) F1 step 4000 T1/T0: s42 0.1772/0.1666, s123 0.1568/0.1529, s7 0.1677/0.1635.
    STUDY 1 RESULT (3 seeds, pooled; results/ccs_ext/CCS_EXTCALL_REPLICATION_RESULTS.md): Δ(T1−T0) F1 fn ID +0.0172 [+0.009,+0.035], XPROJ +0.0035 [+0.002,+0.006]
-   (RST +0.0056, FT +0.0031); pkg ID +0.0253, XPROJ +0.0086; interaction ID−XPROJ +0.0137 [+0.005,+0.032]. → NO CCS paradox (Case B), significant attenuation.
+   (RST +0.0056, FT +0.0031); pkg ID +0.0253, XPROJ +0.0086; interaction ID−XPROJ +0.0137 [+0.005,+0.032]. → NO earlier paradox (Case B), significant attenuation.
    0-call control ±0.002 on XPROJ; 11/50 pkgs negative (min −0.020 units2); gain largest for unique call signatures, smallest for 100+-name signatures (dilution, not reversal).
    Factorial B00/B10 (T1_none/T0_none, no digest) submitted: jobs 1358341–1358346 (seeds 42/123/7).
    2026-09-30 13:10 UTC — STUDY 3 (user: "analyze the impact of ext-calls (within function or from neighbours) on F1, not only the paradox"):
@@ -5418,21 +5418,21 @@ Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}
    full−none RST +0.031 FT +0.020; full−strings RST −0.003 FT +0.009 [+.003,+.015]. → no neighbour-call transfer harm; gating idea stopped per plan §7. results/stageA/stageA_analysis.json
    2026-09-30 21:50 UTC — STUDY 3 COMPLETE. No-context pair (3 seeds): Δ(T1−T0) fn ID +0.004 [−.006,+.018], XPROJ +0.003 [+.001,+.005], pkg XPROJ +0.006 [+.001,+.012];
    seed-unstable in ID (s42 −0.009). With context (Study 1) consistent positive. Seed-42 cells (test pkg, T1): none 0.368, str 0.401, call 0.388, full 0.402.
-   Paper v4.9 (NJIT a4574a9): two RQ3 sentences; no "paradox" wording. Report results/ccs_ext/EXTCALL_IMPACT_STUDY.md §5. Nothing running on Wulver.
+   Paper v4.9 ([anonymised] a4574a9): two RQ3 sentences; no "paradox" wording. Report results/ccs_ext/EXTCALL_IMPACT_STUDY.md §5. Nothing running on the HPC cluster.
 
 ## 2026-09-30 22:15–23:30 UTC — FSE revision plan (FSE2027_HyDRA_Revision_Instructions.md), P0 items
 E1 router baselines (results/dualhead_v2/final_cg/router_baselines_E1.json): val-tuned s1 threshold τ=0.9675 → 0.457 pkg / 0.233 fn; margin threshold 0.438; logistic 0.467; GBT 0.468; MLP 0.470; oracle 0.501. MLP − threshold +0.012 [+0.007,+0.020] (pkg bootstrap 10k).
 E2 literal-name exclusion (E2_literal_name_exclusion.json; flags name_visible_flags.tsv, canon name ≥4 chars case-insensitive in full input): 8,367 (3.1%) removed. Pkg F1: HyDRA 0.450, R 0.414, G 0.377, SymGen 0.170, BLens 0.172; HyDRA−SymGen +0.28 [0.19,0.37], −BLens +0.28 [0.22,0.34], −G +0.072, −R +0.036. Novel fn F1 G 0.133 vs SG 0.115; novel EM after exclusion G 0.2%/0.0%, SG 0.9%/1.2%. Visible set holds 25% of G EM, 48% of SymGen EM.
 E3 per-package selective (E3_per_package_selective.json): regressor reproduces 0.976/0.919/0.736, ECE 0.024; top-10% > package mean in 50/50 pkgs; median pkg F1 FT 0.153→0.436, RST 0.917→1.000.
 CVE: dlt_en10mb_encode and get_l2len both have their names literally in body strings (all executables).
-Table 2 verified against papers (XFL binary split; SymGen binary split + body/name dedup; BLens project split + strict; Epitome source-project split + domain-shared/deviated sets; AsmDepictor row dropped). Paper v4.11 NJIT 9489a6f. AI declaration left unchanged (user consulting professor). Anonymity: public GitHub repo name matches artifact name (flagged to user).
-   E5 runtime (job 1360756, A100-80GB, Ghidra -max-cpu 2): cvs O0 1,216 fn 111 s (Ghidra 83), lighttpd O2 385 fn 45 s (36), nginx118 O2 397 fn 60 s (46); model 22–35 ms/fn; index 279 MiB fp16; peak GPU 11.9 GiB bs32. In paper v4.14 RQ6 (NJIT 5b2daba). E4 near-dup audit job 1360754 running.
+Table 2 verified against papers (XFL binary split; SymGen binary split + body/name dedup; BLens project split + strict; Epitome source-project split + domain-shared/deviated sets; AsmDepictor row dropped). Paper v4.11 [anonymised] 9489a6f. AI declaration left unchanged (user consulting professor). Anonymity: public GitHub repo name matches artifact name (flagged to user).
+   E5 runtime (job 1360756, A100-80GB, Ghidra -max-cpu 2): cvs O0 1,216 fn 111 s (Ghidra 83), lighttpd O2 385 fn 45 s (36), nginx118 O2 397 fn 60 s (46); model 22–35 ms/fn; index 279 MiB fp16; peak GPU 11.9 GiB bs32. In paper v4.14 RQ6 ([anonymised] 5b2daba). E4 near-dup audit job 1360754 running.
    2026-10-01 00:30 UTC focused revision (FSE2027_HyDRA_Focused_Revision_Instructions.md): per-setting pkg bootstrap HyDRA−SymGen FT +0.020 [0.001,0.041], RST +0.576 [0.489,0.660]; HyDRA−G FT −0.001 [−0.006,0.004]; HyDRA−R RST +0.005 [−0.017,0.031].
    Per-binary switch (route binary to R if ≥19% fns s1≥0.9675; val-tuned): pkg 0.467 fn 0.228; MLP − switch +0.003 [−0.005,+0.013]. Selective by setting: FT top10 0.534 ECE 0.018; RST top10 0.994 ECE 0.143 (under-predicts: mean q 0.576 vs F1 0.696).
    32M P2 decoder rescored on common keys: pkg 0.308 fn 0.086 EM 5.2% FT 0.051 RST 0.609. Counts reconciled: seen 33,678 / NK 82,041 / OOV 152,417. Epitome 4th author Zhi Li. Paper v4.15.
    SymGen val-by-checkpoint (949-fn val sample; ckpt 1000/1200/1400/final) jobs 1360773–76 pending.
    SymGen convergence (CodeLlama-34B re-downloaded to baselines/hf_cache_v2 — Spring-2026 course cache no longer readable; jobs 1360784–87; 949-fn val sample 100/pkg seed 42):
-   val fn/pkg/EM: ckpt-1000 0.164/0.178/5.2%, ckpt-1200 0.165/0.177/5.9%, ckpt-1400 0.165/0.178/5.3%, final(1485) 0.160/0.171/5.2%; train loss 0.329@200 → 0.287@1000 → 0.281@1400. Plateau. Paper v4.16 (NJIT) Internal-validity sentence.
+   val fn/pkg/EM: ckpt-1000 0.164/0.178/5.2%, ckpt-1200 0.165/0.177/5.9%, ckpt-1400 0.165/0.178/5.3%, final(1485) 0.160/0.171/5.2%; train loss 0.329@200 → 0.287@1000 → 0.281@1400. Plateau. Paper v4.16 ([anonymised]) Internal-validity sentence.
    E4 near-duplicate audit (job 1360754; MinHash 128 perms, LSH 32x4, BAP instruction-type 5-grams; results/dualhead_v2/final_cg/E4_neardup.json, per-fn neardup_maxjac.tsv not committed (size)):
    FT max-Jaccard to train median 0.25, ≥0.8 1.5%, ≥0.9 0.5% (median 20 shingles, mostly tiny fns); RST median 0.42, ≥0.8 16.5%, ≥0.9 6.8%.
    Excluding Jaccard ≥0.8 (10,779 fns): HyDRA pkg 0.458 (FT 0.160, RST 0.807), SymGen 0.193, HyDRA−SymGen +0.264 [0.181,0.350]. Paper v4.17 §5.2.
@@ -5450,7 +5450,7 @@ Source: frozen fnrecords_cg.tsv (single scorer canon+prf), no new job (local CPU
 FT-only (20 pkgs) HyDRA: 0.172 / 0.177 / 0.173 / 0.177. Paper v4.28: one sentence in RQ6 + answer.
 
 ## 2026-09-30 — Systematic error taxonomy (FSE revision #3)
-Jobs: Wulver 1361465 (input_evidence.py: truth sub-tokens >=3 chars found in the CodeT5+-truncated (1280-token) caller/callee input) + local taxonomy.py over fnrecords_cg + head prediction dumps.
+Jobs: the HPC cluster 1361465 (input_evidence.py: truth sub-tokens >=3 chars found in the CodeT5+-truncated (1280-token) caller/callee input) + local taxonomy.py over fnrecords_cg + head prediction dumps.
 Outputs: results/dualhead_v2/final_cg/{input_evidence_test.tsv, error_taxonomy.json, ERROR_TAXONOMY_SAMPLE.md}. Scorer consistency: 0 mismatches.
 268,136 test fns, 238,543 non-exact (function-level). First-match categories (share of errors):
 router (other head exact) 0.9% | near miss F1>=0.5 12.0% (1,972 pure reorder) | partial 0<F1<0.5 18.8% | generic pred 1.1% | no input evidence for truth 44.1% | evidence present but missed 23.1%
@@ -5459,7 +5459,7 @@ Seen-name errors: router 31.4%. Sanity: full name literally in input 3.2% (match
 Caveat: substring matching of >=3-char sub-tokens over-counts evidence, so no-evidence share is a lower bound.
 
 ## 2026-09-30 — Ghidra BSim practitioner baseline (FSE revision #1)
-Jobs: Wulver 1361456 (array, 8 shards: BSim medium_nosize signatures, Ghidra 11.2.1 headless, all functions of 956 train + 610 test stripped_v2 ELFs; 1566/1566 done, 2 first-attempt failures succeeded on retry) + 1361479 (exact top-1 search + scoring).
+Jobs: the HPC cluster 1361456 (array, 8 shards: BSim medium_nosize signatures, Ghidra 11.2.1 headless, all functions of 956 train + 610 test stripped_v2 ELFs; 1566/1566 done, 2 first-attempt failures succeeded on retry) + 1361479 (exact top-1 search + scoring).
 Method: scripts/bsim/{DumpBsimVectors.java, bsim_worker.sh, bsimvec.py, bsim_query.py, scorer.py, bsim_analyze.py}. Offline similarity reproduces LSHCosineVector.compare (max abs err 5e-7 on Ghidra-computed pairs). Ghidra entry = protocol entry or entry-4 (ENDBR64).
 Coverage: train index 189,512/190,151 fns; test signatures 267,714/268,136 (99.8%; missing = empty prediction, F1 0). Same 268,136 keys / scorer as Table 4; HyDRA rows reproduce 0.470/0.418/0.403.
 Package-level F1 (fn-level): BSim 0.389 (0.124), EM 9.7% | HyDRA-R 0.418 (0.140), EM 10.4% | HyDRA-G 0.403 | HyDRA 0.470 (0.237)

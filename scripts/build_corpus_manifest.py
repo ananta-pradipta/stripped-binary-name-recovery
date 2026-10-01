@@ -644,8 +644,8 @@ def write_md(final, wul, audit, extra, n_mi_local, n_mi_clang, cache, elfc, unre
       'segment of the stripped ELF and starts with a plausible prologue byte (port of `archive/unified:experiments_semantic/rcdg_stage0_elfcheck.py`). '
       'Reused from `archive/unified:results/rcdg/corpus_elfcheck.tsv` where present, computed here otherwise. <0.8 => the .bir was lifted from a different build.')
     P('- **HPC** (`$WORKSPACE`): `data/{bir,labels,external_calls,graphs,debug,raw,stripped,cross_project,match_index.json,split_assignments.json}` and '
-      '`ccs/data/{labels,external_calls,graphs->data/graphs,match_index.json->data/match_index.json,split_assignments*.json}`. Splits recorded from '
-      '`ccs/data/split_assignments.json` (v1), `split_assignments_paper_clean.json`, `split_assignments_paper_clean_strict_idx.json`, `data/split_assignments.json`.')
+      '`legacy/data/{labels,external_calls,graphs->data/graphs,match_index.json->data/match_index.json,split_assignments*.json}`. Splits recorded from '
+      '`legacy/data/split_assignments.json` (v1), `split_assignments_paper_clean.json`, `split_assignments_paper_clean_strict_idx.json`, `data/split_assignments.json`.')
     P('- **Duplicate builds**: `results/phase0/audit.json` B5.all_pairs, `max(identity_raw, identity_thunk_resolved) >= 0.9` => duplicate opt pair; the lexicographically lowest id in a duplicate group is kept.')
     P('- **eligible_v2** (conservative): requires debug ELF (local or HPC), stripped ELF, .bir, labels (non-empty), sub-graphs, matched functions, '
       'stripped/debug build-id agreement (any copy), elfcheck >= 0.8, not a duplicate build, no dangling match_index entries. '
@@ -702,9 +702,9 @@ def write_md(final, wul, audit, extra, n_mi_local, n_mi_clang, cache, elfc, unre
         P('\n**HPC** (`$WORKSPACE`):\n')
         P('| location | count |'); P('|---|---|')
         P(f'| data/bir | {len(wul["data_bir"])} .bir |')
-        P(f'| data/labels (= ccs/data/labels) | {len(wul["data_labels"])} / {len(wul["ccs_labels"])} ids |')
+        P(f'| data/labels (= legacy/data/labels) | {len(wul["data_labels"])} / {len(wul["ccs_labels"])} ids |')
         P(f'| data/external_calls (= ccs) | {len(wul["data_external"])} / {len(wul["ccs_external"])} |')
-        P(f'| data/graphs (ccs/data/graphs symlinks here) | {len(wul["data_graphs"]["sub"])} ids; {sum(wul["data_graphs"]["sub"].values())} sub + {sum(wul["data_graphs"]["nonsub"].values())} non-sub files |')
+        P(f'| data/graphs (legacy/data/graphs symlinks here) | {len(wul["data_graphs"]["sub"])} ids; {sum(wul["data_graphs"]["sub"].values())} sub + {sum(wul["data_graphs"]["nonsub"].values())} non-sub files |')
         P(f'| data/match_index.json (ccs symlink) | {len(wul["data_match_index"])} ids; {wul.get("data_match_index_n")} fns |')
         P(f'| data/debug | {len(wul["data_debug"])} | ')
         P(f'| data/raw | {len(wul["data_raw"])} |')

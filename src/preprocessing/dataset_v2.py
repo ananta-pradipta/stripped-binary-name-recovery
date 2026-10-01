@@ -2,7 +2,7 @@
 
 Same sample interface as FunctionDataset (block_tokens / edge_index / ext_call_ids /
 callee_tokens / caller_tokens / binary_ext_ids / string_tokens / decoder_* / name /
-binary / address) so the CCS model, collate and training loop run unchanged; only the
+binary / address) so the earlier model, collate and training loop run unchanged; only the
 corpus construction differs:
 
   * records come from data/match_index_v2.json (address-matched, thunk-deduplicated,

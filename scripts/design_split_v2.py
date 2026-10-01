@@ -41,7 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # ------------------------------------------------------------------ configuration
-XPROJECT_FT = ['dash', 'gettext', 'psmisc', 'recutils',            # CCS far-transfer set (comparability)
+XPROJECT_FT = ['dash', 'gettext', 'psmisc', 'recutils',            # earlier far-transfer set (comparability)
                'expat', 'jansson', 'lmdb', 'mbedtls', 'libsodium',  # new domains (parser/crypto/db)
                'cvs', 'lighttpd', 'tinycc', 'fossil']              # hard/unseen domains
 XPROJECT_NCT = ['nginx118', 'angie', 'tengine', 'openresty', 'nginx114', 'nginx126',

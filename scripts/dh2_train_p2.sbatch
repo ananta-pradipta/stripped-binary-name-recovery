@@ -2,7 +2,7 @@
 #SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=120G --time=24:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/p2_%j.out
-# P2: CCS architecture unchanged (configs/dualhead_v2_large.yaml), dataset v2, split policy v3,
+# P2: earlier architecture unchanged (configs/dualhead_v2_large.yaml), dataset v2, split policy v3,
 # model selection on val_xproj. Honest baseline for the dual-head ladder.
 set -uo pipefail
 cd $WORKSPACE/dh2
