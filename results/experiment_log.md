@@ -5436,3 +5436,4 @@ Table 2 verified against papers (XFL binary split; SymGen binary split + body/na
    E4 near-duplicate audit (job 1360754; MinHash 128 perms, LSH 32x4, BAP instruction-type 5-grams; results/dualhead_v2/final_cg/E4_neardup.json, per-fn neardup_maxjac.tsv not committed (size)):
    FT max-Jaccard to train median 0.25, ≥0.8 1.5%, ≥0.9 0.5% (median 20 shingles, mostly tiny fns); RST median 0.42, ≥0.8 16.5%, ≥0.9 6.8%.
    Excluding Jaccard ≥0.8 (10,779 fns): HyDRA pkg 0.458 (FT 0.160, RST 0.807), SymGen 0.193, HyDRA−SymGen +0.264 [0.181,0.350]. Paper v4.17 §5.2.
+   2026-10-01 01:50 UTC (T1.2): validation pkg F1 of the three context heads: random 0.3569, address (modctx_dm) 0.3594, caller/callee 0.3680 (same order as test 0.389/0.400/0.403). List of all development-time test evaluations: results/TEST_TIER_DEVELOPMENT_EVALUATIONS.md (66 heads). Paper §6.2/§8.2/§2.4 rewritten (v4.24).
