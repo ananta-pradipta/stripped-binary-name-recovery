@@ -5355,3 +5355,116 @@ Local router refit (same recipe, seed 42) reproduces routed fn F1 0.2374 (paper 
    router share to R 0.6% → 27% (d9) → 89% (d10); routed ≥ max(R,G) in every decile (d9: 0.260 vs 0.227/0.190). Finer bins: crossover at s1 ≈ 0.96–0.97.
    Within seen names R>G from decile 2 up; within novel names G>R everywhere. 2D grid: at s1≥0.95, c_gen≥0.8 R 0.833 ≈ G 0.846 (router 66% R);
    c_gen 0.2–0.5 R 0.269 vs G 0.104 (router 63% R). Verdict: threshold-like crossover, promote as table (10 deciles too flat for a line plot).
+   CANONICAL rerun (Wulver job 1356526, final_system_tables.py DUMP_ONLY=1 → fnrecords_cg.tsv; novelty_canonical.py → novelty_canonical.json):
+   routed 0.2372 / route 15.1% reproduced. Matched-name: 395 names, 2,064 FT (27 pkgs) / 2,682 RST (17 pkgs); retrieval F1 0.669 vs 0.909, Δ +0.240 CI [0.197, 0.283];
+   EM 0.640 vs 0.900; s1 0.950 vs 0.977; RST>FT 143 / tie 231 / FT>RST 21; generation 0.487 vs 0.680. Crossover deciles: G leads 1–8 (Δ −0.09…−0.14), d9 0.190/0.227/0.259 (31% to R), d10 0.877/0.690/0.878 (89% to R).
+   Paper v4.5c (2026-09-29): both in RQ2 (matched-name text + Table 7 tab:crossover, 4 pooled decile rows); two-factor framing; selective naming secondary; old leakage table removed; text+back matter end p.18.
+
+## 2026-09-29 — FREEZE before ext-call reliability experiments (user plan hydra_extcall_paradox_novelty_experiment_plan.md)
+Baseline = paper v4.5c + caller/callee system. Tags: code `hydra-v4.5c-final-system` (6cab060), paper `paper-v4.5c` (NJIT 758b814), anon acb0eea.
+Wulver snapshot /project/hz79/_shared/cs785/snapshots/hydra_v45c_20260929/ (2.8 GB): gen ckpt a4_codet5p220m_ctxcallgraph_dm_v1/best, Punstrip ckpt a4_punstrip_ctxcallgraph_v1/best,
+c_lmemb_knn_cg embeddings, prediction dumps, system_cg, ctx_layout JSONs, baseline_protocol_v2 manifests, scripts, MANIFEST.sha256.
+Saved PDF paper/fse/hydra_fse_baseline_pre_extcall_2026-09-29.pdf sha256 4b0191bcd24f74b5f5b1686af67cd07687a2e26412d66dc229e9fa18c1069cb5.
+Analysis of the plan: results/dualhead_v2/final_cg/EXTCALL_PLAN_ANALYSIS_20260929.md (verdict: post-submission study, ~155 A100-h, 3–5 weeks; Stage-0 inference knockouts first).
+Digest composition (22K test sample): ~25% library-call-like tokens / 75% string-derived, 27% empty digests. Punstrip gen head: none 0.373/0.584, callgraph 0.386/0.621 (fn/pkg).
+
+## 2026-09-29 — STAGE A (ext-call reliability plan) STARTED. User: "do stage A first to check the result" (20:50 ET)
+Internal train-only folds (dev packages disjoint; regime by the official rule computed per fold: family member in fold-train OR >=60% canonical names in fold-train):
+  f1 dev: coreutils2 cflow gzip which (related candidates) + bash strace jq htop curl nano (far)
+  f2 dev: binutils2 diffutils grep time + libarchive groff lua screen wget texinfo
+  f3 dev: coreutils m4 zlib + less nginx rcs lz4 pcre2 gnuchess mailutils
+Fold-train = other training packages minus a 2% binary slice (checkpoint selection only). Dev: drop tok_hash in fold-train, drop in_dynsym.
+Variants: empty (A0) / strings (A1: neighbour string tokens only) / calls (A2: neighbour library-call tokens only, Ghidra artefacts removed) / callgraph (A3: adopted digest verbatim).
+Recipe unchanged: CodeT5+ 220M, bs4 x accum8, bf16, max-src 1280, 3 epochs, eval-every 2000, seed 42; dev scored with a4_predict.py.
+Stage 0 diagnostic (no training): frozen head on the official val tier with digest rewritten (strings-only / calls-only / empty / body library calls masked).
+Scripts: scripts/stageA/{stageA_build.py,stageA_build.sbatch,stageA_train.sbatch,stage0_knockout.py,stage0_knockout.sbatch,stageA_analyze.py}. Build job 1356627 (general, CPU).
+   RESUBMITTED 2026-09-29 21:50 ET on course_gpu (hz79 queue ~95 deep; hz79 jobs 1356633–1356645 cancelled): jobs 1356797–1356808 = f1..f3 × empty/strings/calls/callgraph,
+   a100_10g slices, --bs 2 --accum 16 (effective batch 32 as before), bf16, 2 CPU / 16 GB / 20 h (billing budget 150K min, 124K left); measured 100 steps / 6 min → ~16 h per run.
+   Stage-0 knockout job 1356718 (course_gpu). Scripts: stageA_train_course.sbatch, stage0_knockout_course.sbatch.
+   STAGE 0 RESULT (job 1356718, frozen a4_codet5p220m_ctxcallgraph_dm_v1, official val 10,617 fns; fn/pkg; FT 7 pkgs, RST 3):
+     full digest 0.2157/0.3661 (FT 0.1613/0.2111, RST 0.6934/0.7277) — reproduces stored val exactly
+     strings only 0.2130/0.3666 (FT 0.1586/0.2096, RST 0.6916/0.7331)
+     calls only 0.2009/0.3444 (FT 0.1509/0.2041, RST 0.6405/0.6718)
+     empty 0.1905/0.3420 (FT 0.1421/0.2093, RST 0.6149/0.6517)
+     body lib-calls masked (digest kept) 0.1889/0.3101 (FT 0.1459/0.1825, RST 0.5661/0.6079)
+   Reading: removing interprocedural E does not help FT (−0.003 fn) → no strong paradox at inference level; S carries the digest;
+   target-body library calls matter far more on RST (−0.127 fn) than FT (−0.015) = transfer-dependent utility, not paradox (distribution-shift caveat).
+   2026-09-30 01:50 ET: 9 jobs ~4.3K/15.6K steps (≈15.5 h); 1356799 (f1 calls), 1356802 (f2 strings), 1356807 (f3 calls) on slower slices ≈19.9 h vs 20 h limit (course QOS denies extension).
+   Fallbacks 1357713/14/15 (afternotok) predict dev with the last saved best checkpoint (saved every 2K steps) if the training times out — flag as deviation if used.
+
+## 2026-09-30 04:40 ET — Study 1: CCS TARGET ext-call paradox replication (user instructions "Re-Test the CCS External-Call Paradox")
+Stage A (neighbour digest variants) renamed Study 2: Neighbor External-Call Transfer Study; kept running unchanged.
+Study 1: E_i = dynamic FUNC imports of the stripped ELF (readelf .dynsym UND). T1 = current input; T0 = imported names in the TARGET body -> EXT_CALL
+(outside string/char literals; digest, strings, internal calls unchanged); same transform train/val/eval. SEEN/ID = one held-out build of 30% of
+multi-build training programs (seed 20260930), dedup vs reduced train + dynsym dropped; XPROJ = official test (RST/FT); selection = official val.
+Scripts scripts/ccs_ext/{ccs_build.py,.sbatch, ccs_train.sbatch, ccs_analyze.py}; build job 1357865. Factorial (none-digest pair) data built, training deferred.
+   BUILD 1357865 OK: imports for 1,670 binaries (none empty). ID = 59 held-out builds of 59 programs (20 packages; libxml2 3,760 fns), raw 8,444 → 7,306 after dedup (−857 body-in-train, −281 dynsym); ID seen share 94.6%.
+   Reduced train 181,689 rows (vs 190,133). Target ext-call presence: train 45%, val 55%, ID 42%, test 36% of functions; mean sites 2.6 / 4.3 / 2.8 / 1.5.
+   JOBS: seed 42 course_gpu T1 train 1357866 → predict 1357867; T0 train 1357868 → predict 1357869 (bs2×16).
+         seeds 123/7 hz79 gpu (bs4×8, train+predict): T1 s123 1357870, T0 s123 1357871, T1 s7 1357872, T0 s7 1357873.
+   05:05 ET: hz79 gpu queue opened; seed 42 moved to hz79 as well (T1 1357877, T0 1357878; course 1357866–69 cancelled before any checkpoint). All 6 Study-1 runs now
+   on full A100s with the adopted recipe (bs4×8), ~2.15 min/100 steps → ~6.2 h train + ~1.5 h scoring; ETA ~12:30 ET.
+   CORRECTION: clock times labelled "ET" in the Stage A / Study 1 entries of 2026-09-29/30 are UTC (Discord timestamps). ET = UTC−4.
+   06:30 UTC: Study 1 steps 4.8–5.2K/17K; interim val_sub (official val, 4K rows) F1 step 4000 T1/T0: s42 0.1772/0.1666, s123 0.1568/0.1529, s7 0.1677/0.1635.
+   STUDY 1 RESULT (3 seeds, pooled; results/ccs_ext/CCS_EXTCALL_REPLICATION_RESULTS.md): Δ(T1−T0) F1 fn ID +0.0172 [+0.009,+0.035], XPROJ +0.0035 [+0.002,+0.006]
+   (RST +0.0056, FT +0.0031); pkg ID +0.0253, XPROJ +0.0086; interaction ID−XPROJ +0.0137 [+0.005,+0.032]. → NO CCS paradox (Case B), significant attenuation.
+   0-call control ±0.002 on XPROJ; 11/50 pkgs negative (min −0.020 units2); gain largest for unique call signatures, smallest for 100+-name signatures (dilution, not reversal).
+   Factorial B00/B10 (T1_none/T0_none, no digest) submitted: jobs 1358341–1358346 (seeds 42/123/7).
+   2026-09-30 13:10 UTC — STUDY 3 (user: "analyze the impact of ext-calls (within function or from neighbours) on F1, not only the paradox"):
+   target-call analyses on Study-1 pair → results/ccs_ext/EXTCALL_IMPACT_STUDY.md + impact.json (lexical overlap Δ +0.051 XPROJ vs +0.006; wrappers +0.033; generic imports ~0; seen +0.015 vs novel +0.008).
+   Neighbour cells: build 1358348 (ccs_build_nbr.py) → T1_str/T0_str/T1_call/T0_call s42 jobs 1358349–52; no-digest 3 seeds 1358341–46. Re-run ccs_impact.py when done.
+   2026-09-30 18:25 UTC — STUDY 2 COMPLETE (12/12; f1 calls timed out after final checkpoint step 15,572, fallback 1357713 scored it → no recipe deviation; 1357714/15 cancelled).
+   Pooled pkg Δ [95% CI]: calls−none RST +0.007 [−.006,+.022] FT +0.007 [+.002,+.013] I −0.000; strings−none RST +0.034 [+.008,+.059] FT +0.011 [+.002,+.020];
+   full−none RST +0.031 FT +0.020; full−strings RST −0.003 FT +0.009 [+.003,+.015]. → no neighbour-call transfer harm; gating idea stopped per plan §7. results/stageA/stageA_analysis.json
+   2026-09-30 21:50 UTC — STUDY 3 COMPLETE. No-context pair (3 seeds): Δ(T1−T0) fn ID +0.004 [−.006,+.018], XPROJ +0.003 [+.001,+.005], pkg XPROJ +0.006 [+.001,+.012];
+   seed-unstable in ID (s42 −0.009). With context (Study 1) consistent positive. Seed-42 cells (test pkg, T1): none 0.368, str 0.401, call 0.388, full 0.402.
+   Paper v4.9 (NJIT a4574a9): two RQ3 sentences; no "paradox" wording. Report results/ccs_ext/EXTCALL_IMPACT_STUDY.md §5. Nothing running on Wulver.
+
+## 2026-09-30 22:15–23:30 UTC — FSE revision plan (FSE2027_HyDRA_Revision_Instructions.md), P0 items
+E1 router baselines (results/dualhead_v2/final_cg/router_baselines_E1.json): val-tuned s1 threshold τ=0.9675 → 0.457 pkg / 0.233 fn; margin threshold 0.438; logistic 0.467; GBT 0.468; MLP 0.470; oracle 0.501. MLP − threshold +0.012 [+0.007,+0.020] (pkg bootstrap 10k).
+E2 literal-name exclusion (E2_literal_name_exclusion.json; flags name_visible_flags.tsv, canon name ≥4 chars case-insensitive in full input): 8,367 (3.1%) removed. Pkg F1: HyDRA 0.450, R 0.414, G 0.377, SymGen 0.170, BLens 0.172; HyDRA−SymGen +0.28 [0.19,0.37], −BLens +0.28 [0.22,0.34], −G +0.072, −R +0.036. Novel fn F1 G 0.133 vs SG 0.115; novel EM after exclusion G 0.2%/0.0%, SG 0.9%/1.2%. Visible set holds 25% of G EM, 48% of SymGen EM.
+E3 per-package selective (E3_per_package_selective.json): regressor reproduces 0.976/0.919/0.736, ECE 0.024; top-10% > package mean in 50/50 pkgs; median pkg F1 FT 0.153→0.436, RST 0.917→1.000.
+CVE: dlt_en10mb_encode and get_l2len both have their names literally in body strings (all executables).
+Table 2 verified against papers (XFL binary split; SymGen binary split + body/name dedup; BLens project split + strict; Epitome source-project split + domain-shared/deviated sets; AsmDepictor row dropped). Paper v4.11 NJIT 9489a6f. AI declaration left unchanged (user consulting professor). Anonymity: public GitHub repo name matches artifact name (flagged to user).
+   E5 runtime (job 1360756, A100-80GB, Ghidra -max-cpu 2): cvs O0 1,216 fn 111 s (Ghidra 83), lighttpd O2 385 fn 45 s (36), nginx118 O2 397 fn 60 s (46); model 22–35 ms/fn; index 279 MiB fp16; peak GPU 11.9 GiB bs32. In paper v4.14 RQ6 (NJIT 5b2daba). E4 near-dup audit job 1360754 running.
+   2026-10-01 00:30 UTC focused revision (FSE2027_HyDRA_Focused_Revision_Instructions.md): per-setting pkg bootstrap HyDRA−SymGen FT +0.020 [0.001,0.041], RST +0.576 [0.489,0.660]; HyDRA−G FT −0.001 [−0.006,0.004]; HyDRA−R RST +0.005 [−0.017,0.031].
+   Per-binary switch (route binary to R if ≥19% fns s1≥0.9675; val-tuned): pkg 0.467 fn 0.228; MLP − switch +0.003 [−0.005,+0.013]. Selective by setting: FT top10 0.534 ECE 0.018; RST top10 0.994 ECE 0.143 (under-predicts: mean q 0.576 vs F1 0.696).
+   32M P2 decoder rescored on common keys: pkg 0.308 fn 0.086 EM 5.2% FT 0.051 RST 0.609. Counts reconciled: seen 33,678 / NK 82,041 / OOV 152,417. Epitome 4th author Zhi Li. Paper v4.15.
+   SymGen val-by-checkpoint (949-fn val sample; ckpt 1000/1200/1400/final) jobs 1360773–76 pending.
+   SymGen convergence (CodeLlama-34B re-downloaded to baselines/hf_cache_v2 — Spring-2026 course cache no longer readable; jobs 1360784–87; 949-fn val sample 100/pkg seed 42):
+   val fn/pkg/EM: ckpt-1000 0.164/0.178/5.2%, ckpt-1200 0.165/0.177/5.9%, ckpt-1400 0.165/0.178/5.3%, final(1485) 0.160/0.171/5.2%; train loss 0.329@200 → 0.287@1000 → 0.281@1400. Plateau. Paper v4.16 (NJIT) Internal-validity sentence.
+   E4 near-duplicate audit (job 1360754; MinHash 128 perms, LSH 32x4, BAP instruction-type 5-grams; results/dualhead_v2/final_cg/E4_neardup.json, per-fn neardup_maxjac.tsv not committed (size)):
+   FT max-Jaccard to train median 0.25, ≥0.8 1.5%, ≥0.9 0.5% (median 20 shingles, mostly tiny fns); RST median 0.42, ≥0.8 16.5%, ≥0.9 6.8%.
+   Excluding Jaccard ≥0.8 (10,779 fns): HyDRA pkg 0.458 (FT 0.160, RST 0.807), SymGen 0.193, HyDRA−SymGen +0.264 [0.181,0.350]. Paper v4.17 §5.2.
+   2026-10-01 01:50 UTC (T1.2): validation pkg F1 of the three context heads: random 0.3569, address (modctx_dm) 0.3594, caller/callee 0.3680 (same order as test 0.389/0.400/0.403). List of all development-time test evaluations: results/TEST_TIER_DEVELOPMENT_EVALUATIONS.md (66 heads). Paper §6.2/§8.2/§2.4 rewritten (v4.24).
+
+## 2026-09-30 — Cross-optimisation re-analysis (FSE revision #2)
+Source: frozen fnrecords_cg.tsv (single scorer canon+prf), no new job (local CPU recompute). Output: results/dualhead_v2/final_cg/by_optimisation.json
+39 test packages with builds at all four levels. Package-level F1:
+| Level | HyDRA | Retrieval | Generation | SymGen | n fns | routed-to-R |
+|---|---|---|---|---|---|---|
+| O0 | 0.484 | 0.419 | 0.397 | 0.206 | 77,664 | 0.129 |
+| O1 | 0.487 | 0.432 | 0.429 | 0.183 | 63,727 | 0.149 |
+| O2 | 0.483 | 0.420 | 0.429 | 0.183 | 58,074 | 0.136 |
+| O3 | 0.483 | 0.418 | 0.424 | 0.171 | 63,740 | 0.162 |
+FT-only (20 pkgs) HyDRA: 0.172 / 0.177 / 0.173 / 0.177. Paper v4.28: one sentence in RQ6 + answer.
+
+## 2026-09-30 — Systematic error taxonomy (FSE revision #3)
+Jobs: Wulver 1361465 (input_evidence.py: truth sub-tokens >=3 chars found in the CodeT5+-truncated (1280-token) caller/callee input) + local taxonomy.py over fnrecords_cg + head prediction dumps.
+Outputs: results/dualhead_v2/final_cg/{input_evidence_test.tsv, error_taxonomy.json, ERROR_TAXONOMY_SAMPLE.md}. Scorer consistency: 0 mismatches.
+268,136 test fns, 238,543 non-exact (function-level). First-match categories (share of errors):
+router (other head exact) 0.9% | near miss F1>=0.5 12.0% (1,972 pure reorder) | partial 0<F1<0.5 18.8% | generic pred 1.1% | no input evidence for truth 44.1% | evidence present but missed 23.1%
+By setting: RST/NCT router 9.5, near 26.5, partial 21.6, generic 1.0, no-evid 20.5, missed 20.8; FT router 0.2, near 10.7, partial 18.5, generic 1.1, no-evid 46.2, missed 23.3.
+Seen-name errors: router 31.4%. Sanity: full name literally in input 3.2% (matches E2 3.1%); input truncated 20.3%; 49.9% of all test fns have no truth sub-token in input.
+Caveat: substring matching of >=3-char sub-tokens over-counts evidence, so no-evidence share is a lower bound.
+
+## 2026-09-30 — Ghidra BSim practitioner baseline (FSE revision #1)
+Jobs: Wulver 1361456 (array, 8 shards: BSim medium_nosize signatures, Ghidra 11.2.1 headless, all functions of 956 train + 610 test stripped_v2 ELFs; 1566/1566 done, 2 first-attempt failures succeeded on retry) + 1361479 (exact top-1 search + scoring).
+Method: scripts/bsim/{DumpBsimVectors.java, bsim_worker.sh, bsimvec.py, bsim_query.py, scorer.py, bsim_analyze.py}. Offline similarity reproduces LSHCosineVector.compare (max abs err 5e-7 on Ghidra-computed pairs). Ghidra entry = protocol entry or entry-4 (ENDBR64).
+Coverage: train index 189,512/190,151 fns; test signatures 267,714/268,136 (99.8%; missing = empty prediction, F1 0). Same 268,136 keys / scorer as Table 4; HyDRA rows reproduce 0.470/0.418/0.403.
+Package-level F1 (fn-level): BSim 0.389 (0.124), EM 9.7% | HyDRA-R 0.418 (0.140), EM 10.4% | HyDRA-G 0.403 | HyDRA 0.470 (0.237)
+FT: BSim 0.052, R 0.072, G 0.163, HyDRA 0.162 | RST: BSim 0.785, R 0.826, G 0.684, HyDRA 0.831
+Seen 0.535 vs R 0.611; novel-known 0.106 vs 0.138; novel-OOV 0.040 vs 0.055.
+Paired bootstrap over packages: HyDRA−BSim +0.080 [0.062, 0.099]; HyDRA-R−BSim +0.029 [0.022, 0.036]; FT HyDRA−BSim +0.110 [0.089, 0.131]; RST +0.046 [0.023, 0.072].
+Paper v4.29: Table 4 row + RQ1 sentence/bootstrap + RQ1 answer; trimmed one RQ1 interpretive sentence to hold p.18.
+Outputs: results/dualhead_v2/final_cg/{bsim_fn_dump.tsv, bsim_baseline.json}
