@@ -5431,3 +5431,5 @@ Table 2 verified against papers (XFL binary split; SymGen binary split + body/na
    Per-binary switch (route binary to R if ≥19% fns s1≥0.9675; val-tuned): pkg 0.467 fn 0.228; MLP − switch +0.003 [−0.005,+0.013]. Selective by setting: FT top10 0.534 ECE 0.018; RST top10 0.994 ECE 0.143 (under-predicts: mean q 0.576 vs F1 0.696).
    32M P2 decoder rescored on common keys: pkg 0.308 fn 0.086 EM 5.2% FT 0.051 RST 0.609. Counts reconciled: seen 33,678 / NK 82,041 / OOV 152,417. Epitome 4th author Zhi Li. Paper v4.15.
    SymGen val-by-checkpoint (949-fn val sample; ckpt 1000/1200/1400/final) jobs 1360773–76 pending.
+   SymGen convergence (CodeLlama-34B re-downloaded to baselines/hf_cache_v2 — Spring-2026 course cache no longer readable; jobs 1360784–87; 949-fn val sample 100/pkg seed 42):
+   val fn/pkg/EM: ckpt-1000 0.164/0.178/5.2%, ckpt-1200 0.165/0.177/5.9%, ckpt-1400 0.165/0.178/5.3%, final(1485) 0.160/0.171/5.2%; train loss 0.329@200 → 0.287@1000 → 0.281@1400. Plateau. Paper v4.16 (NJIT) Internal-validity sentence.
