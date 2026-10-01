@@ -19,7 +19,7 @@ HyDRA recovers function names from stripped x86-64 binaries with **one fine-tune
 Because published evaluations of this task leak (on a 300K-function corpus split at the binary level, 89.5% of test functions are token-identical to a training function and 97% of test names occur in training), the repository also releases **LineageBench**, a lineage-aware evaluation protocol that uses package families to build two explicit transfer settings (far transfer, where no member of the package's family is in training, and related-software transfer, where related software is intentionally kept in training), deduplicates test bodies against training, excludes linker-visible names, and reports by transfer setting and name category, and applies it to the public **Punstrip** benchmark.
 
 **Key results (220M parameters):**
-- **LineageBench test tier (268,136 functions covered by every system, 50 held-out packages):** 0.470 package-level / 0.237 function-level sub-token F1, vs. SymGen-34B 0.194 / 0.144 and BLens 0.175 / 0.060 trained on the same data.
+- **LineageBench test tier (268,136 functions covered by every system, 50 held-out packages):** 0.470 package-level / 0.237 function-level sub-token F1, vs. SymGen-34B 0.194 / 0.144 and BLens 0.175 / 0.060 trained on the same data, and Ghidra BSim over the same training binaries 0.389 / 0.124 (HyDRA +0.08 package-level, 95% CI [0.06, 0.10]).
   - **Far transfer (FT, 27 packages):** 0.162 package-level / 0.145 function-level F1 (SymGen-34B 0.142 / 0.118, BLens 0.024 / 0.014)
   - **Related-software transfer (RST, 23 packages):** 0.831 package-level / 0.696 function-level F1 (SymGen-34B 0.255 / 0.276, BLens 0.353 / 0.289)
 - **Punstrip (public cross-project split, BLens's own evaluator):** 0.512 full / 0.424 strict, vs. published BLens 0.461 / 0.293 and SymGen-34B trained on Punstrip 0.435 / 0.395.
@@ -88,6 +88,7 @@ stripped-binary-name-recovery/
 │   ├── ctx_checks/embed_shard.py, merge_knn.py # Retrieval index: sharded encoder embeddings + top-2 cosine k-NN
 │   ├── ctx_checks/neardup_audit.py, e5_runtime.py, p2_rescore.py # Near-duplicate audit, end-to-end cost, 32M-system rescoring
 │   ├── fse_revision/                # Router baselines, name-visible exclusion, per-package selective naming, optimisation levels
+│   ├── bsim/                        # Ghidra BSim baseline (signature dump, exact similarity, scoring)
 │   ├── a4_build_modctx_dm.py        # Address-window context variant (supplementary context-source study)
 │   ├── a4_build_modctx.py           # Digest variants used in the ablations
 │   ├── a4_build_poolctx.py          #   (wider three-tier digest)
@@ -175,6 +176,9 @@ see baselines/symgen/ and scripts/a4_build_symgen_ft.py
 # BLens: authors' code, CLAP + PalmTree embeddings extracted by us, 80 + 80 epochs, selection on our validation tier
 see scripts/blens_v2/ and results/dualhead_v2/PAPER_NOTES.md
 
+# Ghidra BSim: signatures for every training and test function (Ghidra 11.2.1, medium_nosize), exact top-1 search, same scorer
+see scripts/bsim/ (DumpBsimVectors.java, bsim_worker.sh, bsim_query.py, bsim_analyze.py)
+
 # Punstrip: rebuild the 10,047 Debian binaries, train a second HyDRA on Punstrip-train only, score with BLens's evaluator
 see results/punstrip/PLAN.md and scripts/punstrip/
 ```
@@ -203,6 +207,7 @@ means of the per-package means (two packages hold 44% of the test functions, so 
 | SymGen-34B (CodeLlama + LoRA, authors' pipeline) | 34B | 0.153 | 0.144 | 0.144 | 0.194 | 2.9% | 0.118 / 0.142 | 0.276 / 0.255 |
 | BLens (authors' code, CLAP + PalmTree) | ~200M | 0.077 | 0.054 | 0.060 | 0.175 | 1.4% | 0.014 / 0.024 | 0.289 / 0.353 |
 | GAT encoder + GRU decoder over BAP-IR (32M system above), same training data | 32M | – | – | 0.086 | 0.308 | 5.2% | – / 0.051 | – / 0.609 |
+| Ghidra BSim over the same training binaries (Ghidra 11.2.1, exact search) | – | – | – | 0.124 | 0.389 | 9.7% | 0.027 / 0.052 | 0.608 / 0.785 |
 | HyDRA-G (generation head only) | 220M | 0.226 | 0.212 | 0.214 | 0.403 | 6.1% | 0.145 / 0.163 | 0.558 / 0.684 |
 | HyDRA-R (retrieval head only) | 220M | 0.143 | 0.140 | 0.140 | 0.418 | 10.4% | 0.039 / 0.071 | 0.646 / 0.826 |
 | **HyDRA (routed)** | 220M | **0.248** | **0.236** | **0.237** | **0.470** | 11.0% | **0.145** / **0.162** | **0.696** / **0.831** |
@@ -257,7 +262,7 @@ Within packages, the top 10% of functions by predicted F1 score higher than the 
 (median package F1 0.153 -> 0.436 on far transfer, 0.917 -> 1.000 on related-software transfer); by setting the top 10% reach
 0.53 F1 on far transfer (ECE 0.02) and 0.99 on related-software transfer (ECE 0.14, conservative).
 
-### Robustness checks (scripts in `scripts/fse_revision/`, `scripts/ctx_checks/`)
+### Robustness checks (scripts in `scripts/fse_revision/`, `scripts/bsim/`, `scripts/ctx_checks/`)
 
 | Check | Result |
 |---|---|
