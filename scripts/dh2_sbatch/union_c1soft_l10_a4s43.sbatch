@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=general --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=general --qos=standard
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=4 --mem=24G --time=01:30:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/union_c1soft_l10_a4s43_%j.out
 cd $WORKSPACE/dh2

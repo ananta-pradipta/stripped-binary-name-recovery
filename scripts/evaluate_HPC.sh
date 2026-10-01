@@ -9,9 +9,9 @@
 # ============================================================
 
 set -e
-cd ~/cs785-project
+cd ~/project
 
-HPC_DIR="/course/2026/spring/cs/785/ACCOUNT/USER/cs785"
+HPC_DIR="/path/to/workspace785"
 
 case "${1:-submit}" in
     submit)
@@ -31,7 +31,7 @@ case "${1:-submit}" in
         ;;
     log)
         # Find the latest eval output file
-        LATEST=$(ssh HPC "ls -t $HPC_DIR/cs785-eval.*.out 2>/dev/null | head -1")
+        LATEST=$(ssh HPC "ls -t $HPC_DIR/eval.*.out 2>/dev/null | head -1")
         if [ -z "$LATEST" ]; then
             echo "No evaluation output files found."
             exit 1

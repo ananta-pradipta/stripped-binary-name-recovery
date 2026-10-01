@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=120G --time=24:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/p2_%j.out
 # P2: earlier architecture unchanged (configs/dualhead_v2_large.yaml), dataset v2, split policy v3,

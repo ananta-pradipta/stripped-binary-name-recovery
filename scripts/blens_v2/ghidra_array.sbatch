@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=general --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=general --qos=standard
 #SBATCH --cpus-per-task=32 --mem=96G --time=08:00:00
 #SBATCH --output=$WORKSPACE/dh2/blens_v2/ghidra_%j.out
 WS=$WORKSPACE/dh2/blens_v2

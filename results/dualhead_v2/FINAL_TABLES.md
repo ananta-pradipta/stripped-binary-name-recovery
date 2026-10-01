@@ -62,7 +62,7 @@ BLens caveats (report them): (i) it abstains on 46.0% of rows (LORD confidence t
 | BLens (retrained on our tier) | 0.019 / 0.017 / 0.2% | 0.359 / 0.348 / 11.7% |
 | ours: R (C1) / D (C1 ckpt) | 0.046 / 0.056 / 1.4%  ·  0.032 / 0.040 / 0.7% | 0.750 / 0.749 / 69.3%  ·  0.456 / 0.462 / 29.6% |
 | ours: A4 / GBT union / oracle | 0.115 / 0.124 / 3.3%  ·  0.112 / 0.120 / 3.5%  ·  0.132 / 0.142 / 3.8% | 0.633 / 0.633 / 44.0%  ·  0.787 / 0.785 / 68.7%  ·  0.829 / 0.828 / 74.1% |
-Merged one-table view (T3a + T3b + T3c): `results/dualhead_v2/baselines_table_merged.png`.
+
 
 **T3d. SymGen-34B on the FULL test tier (267,626 joined fns, 50 pkgs; sharded inference array 1204694, scorer job 1205238, `results/score_symgen_full.json`)** — micro / macro / EM. SymGen = LoRA retrained on our train tier; BLens per-row preds from the T3b run; A4bap = the BAP-text control head (same CodeT5+ 220m as A4, linearized BAP-IR input instead of Ghidra text).
 | system | all | FT (223,141; 27 pkgs) | NCT (44,485; 23 pkgs) | seen-name (32,975) | novel-name (234,651) |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preflight assertions for CS785 experiment jobs.
+"""Preflight assertions for project experiment jobs.
 
 WHY THIS EXISTS
 ---------------

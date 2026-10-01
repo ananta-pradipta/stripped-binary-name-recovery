@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=200G --time=24:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/p4_sg_nw0_%j.out
 cd $WORKSPACE/dh2

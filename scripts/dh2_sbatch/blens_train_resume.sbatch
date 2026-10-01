@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --exclude=n0001,n0002,n0089,n0091,n0026 --cpus-per-task=8 --mem=128G --time=24:00:00
 #SBATCH --output=$WORKSPACE/dh2/blens_ours_v2/train_resume_%j.out
 # Follow-on for train.sbatch (1200059): COMBO 80 ep finished; LORD OOM'd at step 0 on a MIG a100_40g slice (n0002, shared

@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:4 --cpus-per-task=16 --mem=300G --time=30:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/symgen_ft_ours_resume_%j.out
 # Resume leg for symgen_ft_ours.sbatch: 40 GB cards force micro-batch 2 (~120 s/step x 1485 steps ~ 49.5 h) > 30 h wall.

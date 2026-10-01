@@ -10,7 +10,7 @@ scored rows of the holdout must drop in_dynsym (split policy v3), training keeps
 """
 import json, os, re, collections
 SRC_S = '$WORKSPACE/symgen_corpus/decomp_stripped/x86_64'
-SRC_U = '/course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/zenodo/extracted/x86_64'
+SRC_U = '/path/to/workspace785/baselines/SymGen/zenodo/extracted/x86_64'
 OUT = '$WORKSPACE/dh2/results/a4_ft'
 EXCLUDE = {'coreutils', 'diffutils', 'gettext', 'gawk', 'grep', 'gzip', 'inetutils', 'tar', 'units'}
 HOLDOUT = {'gmp', 'libpng', 'libmicrohttpd', 'poke', 'libredwg'}

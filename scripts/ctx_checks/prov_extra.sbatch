@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=account --partition=general --qos=standard
+#SBATCH --job-name=eval --account=account --partition=general --qos=standard
 #SBATCH --cpus-per-task=2 --mem=48G --time=04:00:00
 #SBATCH --output=/path/to/workspace/dh2/slurm/prov_extra_%j.out
 cd /path/to/workspace/dh2

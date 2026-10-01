@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=cs785-eval
+#SBATCH --job-name=eval
 #SBATCH --partition=course_gpu
 #SBATCH --account=2026-spring-cs-785-ACCOUNT-USER
 #SBATCH --qos=course
@@ -8,10 +8,10 @@
 #SBATCH --mem=64G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --output=cs785-eval.%j.out
+#SBATCH --output=eval.%j.out
 
-cd /course/2026/spring/cs/785/ACCOUNT/USER/cs785
-source /course/2026/spring/cs/785/ACCOUNT/USER/cs785-env/bin/activate
+cd /path/to/workspace785
+source /path/to/workspace785-env/bin/activate
 
 # Full evaluation report with k-NN hybrid as default inference
 python3 scripts/eval_full.py \

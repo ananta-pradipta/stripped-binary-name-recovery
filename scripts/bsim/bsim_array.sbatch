@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=account --partition=general --qos=standard
+#SBATCH --job-name=eval --account=account --partition=general --qos=standard
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=32 --mem=120G --time=24:00:00 --array=0-7
 #SBATCH --output=/path/to/workspace/dh2/bsim/logs/array_%A_%a.out
 BS=/path/to/workspace/dh2/bsim; cd $BS

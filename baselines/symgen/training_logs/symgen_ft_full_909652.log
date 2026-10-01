@@ -1,7 +1,7 @@
 === SYMGEN LoRA Fine-Tuning on Our 233K Dataset (4x A100 DDP) ===
 Date: Sun Apr 12 09:08:39 AM EDT 2026
-Data: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/dataset/our_training_set.json (483M)
-Output: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/lora_weights_ours
+Data: /path/to/workspace785/baselines/SymGen/dataset/our_training_set.json (483M)
+Output: /path/to/workspace785/baselines/SymGen/lora_weights_ours
 GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-e3f37610-c96e-4b7e-7832-eb582174c6e0)
 GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-2bf44fe4-daa1-54d3-3fee-3625a55a3c91)
 GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-6c0e02a3-4444-a303-da9c-451ebb432494)
@@ -9,8 +9,8 @@ GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-5bdfb4c4-4baa-47d7-b684-18a6d780ecd6)
 
 Training model with params:
 base_model: codellama/CodeLlama-34b-Instruct-hf
-data_path: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/dataset/our_training_set.json
-output_dir: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/lora_weights_ours
+data_path: /path/to/workspace785/baselines/SymGen/dataset/our_training_set.json
+output_dir: /path/to/workspace785/baselines/SymGen/lora_weights_ours
 batch_size: 128
 micro_batch_size: 8
 num_epochs: 1

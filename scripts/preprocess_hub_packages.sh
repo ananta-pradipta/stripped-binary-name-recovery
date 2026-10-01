@@ -5,9 +5,9 @@
 # ============================================================
 
 set -e
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 
-PROJECT_ROOT="$HOME/cs785-project"
+PROJECT_ROOT="$HOME/project"
 DATA_DEBUG="$PROJECT_ROOT/data/debug"
 DATA_STRIPPED="$PROJECT_ROOT/data/stripped"
 DATA_BIR="$PROJECT_ROOT/data/bir"

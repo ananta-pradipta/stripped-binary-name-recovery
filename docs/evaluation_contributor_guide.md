@@ -1,7 +1,7 @@
 # Evaluation & Metrics Contributor Guide
 
 **For:** AUTHOR (NLP evaluation metrics implementation and semantic similarity analysis)
-**Project:** CS785 Binary Function Name Recovery
+**Project:** project Binary Function Name Recovery
 **Last updated:** 2026-04-02
 
 ---
@@ -25,7 +25,7 @@
 ## 1. Environment Setup
 
 ```bash
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 
 # Key dependencies for evaluation:
 # - PyTorch (model loading + inference)
@@ -340,7 +340,7 @@ python3 scripts/eval_test.py checkpoints/best_model.pt --splits test
 
 ```bash
 # On HPC
-ssh HPC "cd /course/.../cs785 && python3 scripts/eval_demo_HPC.py checkpoints/best_model.pt"
+ssh HPC "cd /path/to/workspace && python3 scripts/eval_demo_HPC.py checkpoints/best_model.pt"
 ```
 
 ### Stratified analysis

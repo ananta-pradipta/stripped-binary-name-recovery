@@ -4,7 +4,7 @@ Goal: bring every unstripped x86-64 ELF (has `.symtab`) that exists under `$WORK
 
 ## Method
 
-1. Walked the HPC tree with a pure-python ELF header parser (magic, class, e_machine=62, section names, `.note.gnu.build-id`); skipped python envs, HF caches, JDK/Ghidra, tarball stages, graphs/labels/bir dirs. Directories scanned: `data/{debug,raw,cross_project,stripped,string_lexicon,external_calls}`, `ccs`, `clang_leaky_ws`, `clang_o1o3`, `data_clang`, `data_clang_train`, `data_hybrid`, `strlex_ws`, `demo`, `build_tmp`, `results`, `scripts`, `src`, `configs`, `tools`, `home_archive_USER/{icfg,slurm_logs}`, `baselines/{SymLM,SymGen,blens,AsmDepictor,xfl,llasm,prorec,blens_user_env/{bin_chunks,bin_chunks_xproj,blens_data}}`. Also checked `~USER` on HPC (unrelated MASTER/StockMixer only) and `$PROJECT/_shared` (only `cs785`).
+1. Walked the HPC tree with a pure-python ELF header parser (magic, class, e_machine=62, section names, `.note.gnu.build-id`); skipped python envs, HF caches, JDK/Ghidra, tarball stages, graphs/labels/bir dirs. Directories scanned: `data/{debug,raw,cross_project,stripped,string_lexicon,external_calls}`, `ccs`, `clang_leaky_ws`, `clang_o1o3`, `data_clang`, `data_clang_train`, `data_hybrid`, `strlex_ws`, `demo`, `build_tmp`, `results`, `scripts`, `src`, `configs`, `tools`, `home_archive_USER/{icfg,slurm_logs}`, `baselines/{SymLM,SymGen,blens,AsmDepictor,xfl,llasm,prorec,blens_user_env/{bin_chunks,bin_chunks_xproj,blens_data}}`. Also checked `~USER` on HPC (unrelated MASTER/StockMixer only) and `$PROJECT/_shared` (only `project`).
 2. Kept only x86-64 ELF64 with `.symtab` (`has_symtab=1`); dropped build-tree duplicates (`clang_o1o3/build/**`, `demo/build/**`, `build_tmp/**` — the latter are byte-identical to the `*_O3` files in `data/raw`, e.g. `build_tmp/gawk-5.2.2/gawk` == `data/raw/gawk2_gawk_O3`; kept in the TSV as `build-tree-dup` for provenance) plus openssl test/fuzz binaries, gnulib-tests, ghidra, sample binaries.
 3. Local inventory = `corpus_manifest.tsv` `has_debug_elf` paths + `data/raw/<id>[_sym]` + `data/cross_project/{debug,candidates}` + `ftdomains*/bins/*.debug` + `clang_*/bins/*.debug` + `demo/raw/*_sym` (1,617 ids).
 4. Full listing: `results/phase0/manifest/HPC_debug_elfs.tsv` (380 rows; columns id, path, size, has_symtab, has_debug_sections, build_id, elf_type, source_group, local_path, local_build_id, status).
@@ -120,7 +120,7 @@ These ids have graphs/labels/stripped ELFs on HPC (from `legacy/data` / `data/st
 ssh HPC 'python3 - $WORKSPACE/<dir>' < scratchpad/scan.py > scratchpad/scan_<dir>.tsv
 # 2. compare with local inventory -> results/phase0/manifest/HPC_debug_elfs.tsv + files_from.txt (283 relative paths)
 # 3. copy (flattened basenames == ids; no rename needed)
-rsync -av --no-relative --files-from=scratchpad/files_from.txt HPC:$WORKSPACE/ $HOME/cs785-project/data/raw_HPC/
+rsync -av --no-relative --files-from=scratchpad/files_from.txt HPC:$WORKSPACE/ $HOME/project/data/raw_HPC/
 #   -> sent 14,062 bytes  received 1,338,333,910 bytes; total size 1,337,990,744
 # 4. verify: size, .symtab, build-id re-parsed for all 283 -> 283 OK / 0 bad
 ```

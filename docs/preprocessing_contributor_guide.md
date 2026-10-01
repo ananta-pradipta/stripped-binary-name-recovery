@@ -1,7 +1,7 @@
 # Data Collection & Preprocessing Contributor Guide
 
 **For:** Preprocessing Contributor (dataset compilation, BAP extraction, data preprocessing)
-**Project:** CS785 Binary Function Name Recovery
+**Project:** project Binary Function Name Recovery
 **Last updated:** 2026-04-09
 
 ---
@@ -84,7 +84,7 @@ diffutils | https://ftp.gnu.org/gnu/diffutils/diffutils-3.10.tar.xz | diffutils-
 ### 2. Compile
 
 ```bash
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 bash scripts/02_compile_dataset.sh
 ```
 
@@ -92,8 +92,8 @@ Or compile manually for non-autotools packages (Makefile-based like bzip2, tree)
 ```bash
 cd build_tmp/package-dir
 make clean && make -j$(nproc) CFLAGS="-g -O2 -no-pie" LDFLAGS="-no-pie"
-cp binary ~/cs785-project/data/raw/pkg_binary_O2_sym
-strip -s binary -o ~/cs785-project/data/stripped/pkg_binary_O2_stripped
+cp binary ~/project/data/raw/pkg_binary_O2_sym
+strip -s binary -o ~/project/data/stripped/pkg_binary_O2_stripped
 ```
 
 ### 3. Verify binaries
@@ -295,7 +295,7 @@ ssh HPC
 
 ```bash
 #!/bin/bash
-#SBATCH --job-name=cs785-train
+#SBATCH --job-name=train
 #SBATCH --account=ACCOUNT
 #SBATCH --partition=gpu
 #SBATCH --qos=standard
@@ -303,7 +303,7 @@ ssh HPC
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=24:00:00
-#SBATCH --output=slurm_logs/cs785-train.%j.out
+#SBATCH --output=slurm_logs/train.%j.out
 
 module load bright
 module load python3
@@ -322,18 +322,18 @@ python3 -m src.training.train \
 ```bash
 squeue -u USER                    # List running jobs
 sacct -j JOBID --format=State,Elapsed  # Check completed job
-tail -f slurm_logs/cs785-train.JOBID.out  # Watch output
+tail -f slurm_logs/train.JOBID.out  # Watch output
 seff JOBID                           # Resource usage after completion
 ```
 
 ### Job naming convention
 ```
-cs785-train          — model training
-cs785-train-cl       — contrastive learning fine-tuning
-cs785-eval-test      — test evaluation
-cs785-eval-xproj     — cross-project evaluation
-cs785-eval-symgen    — SYMGEN baseline
-cs785-prep-symgen    — Ghidra decompilation for SYMGEN
+train          — model training
+train-cl       — contrastive learning fine-tuning
+eval-test      — test evaluation
+eval-xproj     — cross-project evaluation
+eval-symgen    — SYMGEN baseline
+project-prep-symgen    — Ghidra decompilation for SYMGEN
 ```
 
 ---
@@ -408,7 +408,7 @@ The eval script expects this exact format:
 
 ```bash
 # Full local pipeline
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 bash scripts/02_compile_dataset.sh       # Compile
 bash scripts/03_preprocess.sh             # Full preprocess
 # OR incrementally:

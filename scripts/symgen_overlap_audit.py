@@ -1,5 +1,5 @@
 import json, re, os
-E = "/course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/zenodo/extracted/x86_64"
+E = "/path/to/workspace785/baselines/SymGen/zenodo/extracted/x86_64"
 roles = json.load(open("$WORKSPACE/dh2/data/split_v2.json"))["meta"]["roles"]
 base = {}
 for pkg, role in roles.items():

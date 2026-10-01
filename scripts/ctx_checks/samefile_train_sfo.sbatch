@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=account --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=account --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=100G --time=1-00:00:00
 #SBATCH --output=/path/to/workspace/dh2/slurm/samefile_train_sfo_%j.out
 cd /path/to/workspace/dh2

@@ -1,14 +1,14 @@
 === SYMGEN LoRA Fine-Tuning (STRATIFIED 50%, 2 GPU DDP) ===
 Date: Sat Apr 11 02:37:38 PM EDT 2026
-Data: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/dataset/our_training_set_50pct_stratified.json (243M)
-Output: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/lora_weights_ours_50pct_strat
+Data: /path/to/workspace785/baselines/SymGen/dataset/our_training_set_50pct_stratified.json (243M)
+Output: /path/to/workspace785/baselines/SymGen/lora_weights_ours_50pct_strat
 GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-777616a4-98d6-ebad-8077-2bbe21fa4bcc)
 GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-90e6bd45-aa7a-c723-8253-cddbef08ed30)
 
 Training model with params:
 base_model: codellama/CodeLlama-34b-Instruct-hf
-data_path: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/dataset/our_training_set_50pct_stratified.json
-output_dir: /course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen/lora_weights_ours_50pct_strat
+data_path: /path/to/workspace785/baselines/SymGen/dataset/our_training_set_50pct_stratified.json
+output_dir: /path/to/workspace785/baselines/SymGen/lora_weights_ours_50pct_strat
 batch_size: 128
 micro_batch_size: 8
 num_epochs: 1

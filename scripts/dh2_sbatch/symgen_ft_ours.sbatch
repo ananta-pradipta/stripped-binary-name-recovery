@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:4 --cpus-per-task=16 --mem=128G --time=30:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/symgen_ft_ours_%j.out
 # SymGen (CodeLlama-34B-Instruct + LoRA) fine-tuned on OUR frozen train tier (v2 protocol) — fairness item 1.

@@ -7,8 +7,8 @@
 # Usage: bash scripts/HPC_sync.sh
 
 HPC="HPC"
-REMOTE_DIR="/course/2026/spring/cs/785/ACCOUNT/USER/cs785"
-LOCAL_DIR="$HOME/cs785-project"
+REMOTE_DIR="/path/to/workspace785"
+LOCAL_DIR="$HOME/project"
 
 echo "Syncing code to HPC..."
 rsync -avz --delete \
@@ -17,7 +17,7 @@ rsync -avz --delete \
   --exclude '__pycache__/' \
   --exclude '*.pyc' \
   --exclude '.git/' \
-  --exclude 'cs785-env/' \
+  --exclude 'project-env/' \
   --exclude 'demo/stripped/' \
   --exclude 'demo/raw/' \
   --exclude 'results/exp*' \

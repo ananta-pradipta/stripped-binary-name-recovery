@@ -26,9 +26,9 @@
 set -e
 
 HPC="HPC"  # Uses SSH config alias (multiplexed connection)
-REMOTE_BASE="/course/2026/spring/cs/785/ACCOUNT/USER"
-REMOTE_DIR="${REMOTE_BASE}/cs785"
-LOCAL_DIR="$HOME/cs785-project"
+REMOTE_BASE="/path/to/workspace"
+REMOTE_DIR="${REMOTE_BASE}/project"
+LOCAL_DIR="$HOME/project"
 TMP_DIR="/tmp/HPC_upload"
 
 # Check SSH connection is alive
@@ -157,7 +157,7 @@ echo "  string_refs:    $(find ${LOCAL_DIR}/data/string_refs -type f | wc -l) fi
 echo ""
 echo "Next steps on HPC:"
 echo "  # In the SSH terminal that's already open:"
-echo "  bash cs785/scripts/HPC_setup.sh     # first time only"
+echo "  bash project/scripts/HPC_setup.sh     # first time only"
 echo "  cd ${REMOTE_DIR}"
 echo "  sbatch scripts/HPC_train.sbatch"
 echo "  squeue -u USER"

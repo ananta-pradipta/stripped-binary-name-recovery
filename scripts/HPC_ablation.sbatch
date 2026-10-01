@@ -3,18 +3,18 @@
 #SBATCH --account=2026-spring-cs-785-ACCOUNT-USER
 #SBATCH --qos=course
 #SBATCH --time=12:00:00
-#SBATCH --job-name=cs785-ablation
+#SBATCH --job-name=project-ablation
 #SBATCH --output=%x.%j.out
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gres=gpu:a100_10g:1
 
-cd /course/2026/spring/cs/785/ACCOUNT/USER/cs785
+cd /path/to/workspace785
 
 module load bright
 module load python3
-source ../cs785-env/bin/activate
+source ../project-env/bin/activate
 
 echo "=========================================="
 echo "  Ablation Study — 3 Models Sequential"

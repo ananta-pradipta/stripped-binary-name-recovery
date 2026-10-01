@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=80G --time=08:00:00
 #SBATCH --output=$WORKSPACE/dh2/symgen_v2/infer_c_oursv2_%j.out
 set -euo pipefail
@@ -8,7 +8,7 @@ export TRANSFORMERS_CACHE=$WORKSPACE/baselines/hf_cache
 module load bright 2>/dev/null || true
 module load CUDA/12.6.0
 source $WORKSPACE/baselines/symgen_ft_env/bin/activate
-SYMGEN=/course/2026/spring/cs/785/ACCOUNT/USER/cs785/baselines/SymGen
+SYMGEN=/path/to/workspace785/baselines/SymGen
 WS=$WORKSPACE/dh2/symgen_v2
 python3 - <<PY
 import json

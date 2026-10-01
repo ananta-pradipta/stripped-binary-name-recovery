@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=general --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=general --qos=standard
 #SBATCH --cpus-per-task=4 --mem=32G --time=03:00:00
 #SBATCH --output=$WORKSPACE/punstrip/slurm/score_extra_final_%j.out
 # Scores whichever extra systems have landed (SymGen-34B LoRA on Punstrip-train; BLens 2a retrain) next to ours and the

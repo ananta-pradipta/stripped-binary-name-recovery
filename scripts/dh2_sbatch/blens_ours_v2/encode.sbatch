@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=64G --time=48:00:00
 #SBATCH --output=$WORKSPACE/dh2/blens_ours_v2/encode_%j.out
 set -uo pipefail

@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --exclude=n0001,n0002,n0089,n0091,n0026 --cpus-per-task=8 --mem=80G --time=10:00:00
 #SBATCH --output=$WORKSPACE/dh2/symgen_v2/infer_fulltest_%A_%a.out
 # Full-test-tier SymGen inference (CodeLlama-34B + LoRA retrained on our train tier), one shard (<=8,000 fns, ~2.4-3.4 s/fn) per array task.

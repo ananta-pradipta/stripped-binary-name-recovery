@@ -3,9 +3,9 @@
 # Run this AFTER uploading data with HPC_upload.sh
 # Run this ON HPC (after SSH-ing in)
 #
-# Usage: bash cs785/scripts/HPC_setup.sh
+# Usage: bash project/scripts/HPC_setup.sh
 
-COURSE_DIR="/course/2026/spring/cs/785/ACCOUNT/USER"
+COURSE_DIR="/path/to/workspace"
 cd ${COURSE_DIR}
 
 echo "=== Setting up Python environment on HPC ==="
@@ -22,14 +22,14 @@ module load Python/3.10 2>/dev/null || module load python3 2>/dev/null || module
 echo "Python: $(python3 --version)"
 
 # Create virtual environment
-if [ ! -d "cs785-env" ]; then
+if [ ! -d "project-env" ]; then
     echo "Creating virtual environment..."
-    python3 -m venv cs785-env
+    python3 -m venv project-env
 else
     echo "Virtual environment already exists."
 fi
 
-source cs785-env/bin/activate
+source project-env/bin/activate
 
 # Install dependencies
 echo "Installing PyTorch with CUDA..."
@@ -62,4 +62,4 @@ print('All dependencies OK')
 
 echo ""
 echo "=== Setup complete! ==="
-echo "To train: cd cs785 && sbatch scripts/HPC_train.sbatch"
+echo "To train: cd project && sbatch scripts/HPC_train.sbatch"

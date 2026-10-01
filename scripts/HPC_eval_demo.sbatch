@@ -3,18 +3,18 @@
 #SBATCH --account=2026-spring-cs-785-ACCOUNT-USER
 #SBATCH --qos=course
 #SBATCH --time=02:00:00
-#SBATCH --job-name=cs785-demo
+#SBATCH --job-name=project-demo
 #SBATCH --output=%x.%j.out
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --gres=gpu:a100_10g:1
 
-cd /course/2026/spring/cs/785/ACCOUNT/USER/cs785
+cd /path/to/workspace785
 
 module load bright
 module load python3
-source ../cs785-env/bin/activate
+source ../project-env/bin/activate
 
 echo "=== Demo Eval (HPC — no BAP) ==="
 python3 -u scripts/eval_demo_HPC.py checkpoints/best_model.pt

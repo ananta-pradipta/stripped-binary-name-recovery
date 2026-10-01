@@ -2,7 +2,7 @@
 """Package-level comparison of the Ghidra BSim baseline with HyDRA's retrieval head and routed system on identical test keys.
 Package-level F1 = mean over packages of per-package mean function F1 (paper default). Paired bootstrap over packages (10k)."""
 import csv, json, os, collections, numpy as np
-D = os.path.expanduser('~/cs785-project/results/dualhead_v2/final_cg')
+D = os.path.expanduser('~/project/results/dualhead_v2/final_cg')
 B = {(r['binary'], r['entry_addr']): r for r in csv.DictReader(open(f'{D}/bsim_fn_dump.tsv'), delimiter='\t')}
 rows = [r for r in csv.DictReader(open(f'{D}/fnrecords_cg.tsv'), delimiter='\t') if r['tier'] == 'test' and (r['binary'], r['entry_addr']) in B]
 def sysf(r): return float(r['f1_R'] if r['use_R'] == '1' else r['f1_A'])

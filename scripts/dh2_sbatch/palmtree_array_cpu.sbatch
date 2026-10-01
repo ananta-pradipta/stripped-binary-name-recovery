@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=general --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=general --qos=standard
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=8 --mem=64G --time=36:00:00
 #SBATCH --array=0-23
 #SBATCH --output=$WORKSPACE/dh2/blens_ours_v2/pt_chunks/palmtree_%A_%a.out

@@ -1,4 +1,4 @@
-# CS 785 Pipeline: Input/Output Examples for Every Step
+# project Pipeline: Input/Output Examples for Every Step
 ## Group 1: AUTHOR, AUTHOR, AUTHOR AUTHOR
 
 This package contains realistic example data showing the exact input and output format for each step in the function name recovery pipeline.

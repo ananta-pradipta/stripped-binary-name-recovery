@@ -4,7 +4,7 @@
 set -euo pipefail
 W=HPC
 R=$WORKSPACE/dh2
-L=$HOME/cs785-project
+L=$HOME/project
 what=${1:-code}
 ssh $W "mkdir -p $R/src $R/scripts $R/configs $R/tests $R/docs $R/data $R/checkpoints $R/results $R/slurm"
 if [[ $what == code || $what == all ]]; then

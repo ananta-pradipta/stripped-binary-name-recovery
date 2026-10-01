@@ -6,7 +6,7 @@ Writes a compact TSV to OUT.
 import os, sys, json, hashlib, time
 from multiprocessing import Pool
 
-GDIR = '$HOME/cs785-project/data/graphs'
+GDIR = '$HOME/project/data/graphs'
 OUT = sys.argv[1]
 
 def scan(fn):

@@ -17,8 +17,8 @@
 # ============================================================
 
 set -e
-source ~/cs785-project/activate.sh
-cd ~/cs785-project
+source ~/project/activate.sh
+cd ~/project
 
 MODE="${1:-all}"
 CHECKPOINT="${CHECKPOINT:-checkpoints/best_model.pt}"

@@ -4,7 +4,7 @@ Source: Zenodo 15530083 ("Binary Files of SymGen", NDSS'25). 33 projects × {x86
 `binaries.tar.gz` (4.7 GB, unstripped ELFs), `unstripped_decompiled_data.tar.gz` (1.2 GB, Ghidra JSON per binary:
 name → decomp_code / args_metadata / assembly / function_address), `stripped_decompiled_data.tar.gz` (1.1 GB),
 `source_projects.tar.gz` (0.2 GB). HPC: `$WORKSPACE/symgen_corpus/` (binaries tarball symlinked
-from the April download in the course dir; x86_64 unstripped decomp already extracted there).
+from the April download in the shared dir; x86_64 unstripped decomp already extracted there).
 
 ## Overlap audit (`scripts/symgen_overlap_audit.py`, name-normalized vs `split_v2.json` meta.roles)
 

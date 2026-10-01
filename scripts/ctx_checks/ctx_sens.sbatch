@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=account --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=account --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --cpus-per-task=8 --mem=64G --time=08:00:00
 #SBATCH --array=0-5
 #SBATCH --output=/path/to/workspace/dh2/slurm/ctx_sens_%A_%a.out

@@ -1,7 +1,7 @@
 # Model Architecture & Training Contributor Guide
 
 **For:** AUTHOR (model implementation, training, block encoder, GNN/attention variants)
-**Project:** CS785 Binary Function Name Recovery
+**Project:** project Binary Function Name Recovery
 **Last updated:** 2026-04-02
 
 ---
@@ -30,7 +30,7 @@
 ### Local (development + small experiments)
 
 ```bash
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 # GPU: RTX 4060 Laptop (8GB VRAM) — batch_size=128 for 8M model, batch_size=32 for 25M
 ```
 
@@ -44,10 +44,10 @@ ssh HPC
 bash scripts/HPC_sync.sh
 
 # Step 3: Submit training job
-ssh HPC "cd /course/2026/spring/cs/785/ACCOUNT/USER/cs785 && sbatch scripts/HPC_train.sbatch"
+ssh HPC "cd /path/to/workspace785 && sbatch scripts/HPC_train.sbatch"
 
 # Step 4: Monitor
-ssh HPC "tail -f /course/2026/spring/cs/785/ACCOUNT/USER/cs785/cs785-train.*.out"
+ssh HPC "tail -f /path/to/workspace785/train.*.out"
 ```
 
 ---
@@ -412,7 +412,7 @@ Key differences from 8M:
 ### Local (small experiments)
 
 ```bash
-source ~/cs785-project/activate.sh
+source ~/project/activate.sh
 
 # 8M model
 python3 -m src.training.train --config configs/optimized.yaml --seed 42
@@ -449,14 +449,14 @@ python3 -m src.training.train --config configs/optimized.yaml --seed 42 \
 ### Project location on HPC
 
 ```
-/course/2026/spring/cs/785/ACCOUNT/USER/cs785/
+/path/to/workspace785/
 ├── src/              # Code (synced from local)
 ├── configs/          # Configs (synced from local)
 ├── scripts/          # Scripts (synced from local)
 ├── data/             # Pre-processed data (uploaded once)
 ├── checkpoints/      # Model checkpoints (generated on HPC)
 ├── results/          # Evaluation results
-└── cs785-train.*.out # SLURM job output logs
+└── train.*.out # SLURM job output logs
 ```
 
 ### Step-by-step
@@ -468,16 +468,16 @@ python3 -m src.training.train --config configs/optimized.yaml --seed 42 \
 bash scripts/HPC_sync.sh
 
 # 3. Submit job
-ssh HPC "cd /course/2026/spring/cs/785/ACCOUNT/USER/cs785 && sbatch scripts/HPC_train.sbatch"
+ssh HPC "cd /path/to/workspace785 && sbatch scripts/HPC_train.sbatch"
 
 # 4. Check job status
 ssh HPC "squeue -u USER"
 
 # 5. Monitor training output
-ssh HPC "tail -50 /course/2026/spring/cs/785/ACCOUNT/USER/cs785/cs785-train.*.out"
+ssh HPC "tail -50 /path/to/workspace785/train.*.out"
 
 # 6. Copy checkpoint back to local
-scp HPC:/course/2026/spring/cs/785/ACCOUNT/USER/cs785/checkpoints/best_model.pt \
+scp HPC:/path/to/workspace785/checkpoints/best_model.pt \
     checkpoints/best_model_HPC.pt
 ```
 
@@ -557,10 +557,10 @@ cp configs/optimized.yaml configs/ablation_new.yaml
 
 # 2. Sync + submit
 bash scripts/HPC_sync.sh
-ssh HPC "cd /course/.../cs785 && sbatch scripts/HPC_train.sbatch"
+ssh HPC "cd /path/to/workspace && sbatch scripts/HPC_train.sbatch"
 
 # 3. Evaluate
-ssh HPC "cd /course/.../cs785 && python3 scripts/eval_test.py checkpoints/new/best_model.pt"
+ssh HPC "cd /path/to/workspace && python3 scripts/eval_test.py checkpoints/new/best_model.pt"
 ```
 
 ### Inspect gate values

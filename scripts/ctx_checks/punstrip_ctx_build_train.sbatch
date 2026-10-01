@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=account --partition=general --qos=standard
+#SBATCH --job-name=eval --account=account --partition=general --qos=standard
 #SBATCH --cpus-per-task=4 --mem=64G --time=10:00:00
 #SBATCH --output=/path/to/workspace/punstrip/slurm/ctx_build_train_%j.out
 set -uo pipefail

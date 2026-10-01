@@ -10,9 +10,9 @@
 # ============================================================
 
 set -e
-cd ~/cs785-project
+cd ~/project
 
-HPC_DIR="/course/2026/spring/cs/785/ACCOUNT/USER/cs785"
+HPC_DIR="/path/to/workspace785"
 LOCAL_DIR="checkpoints"
 
 echo "Syncing checkpoints from HPC..."

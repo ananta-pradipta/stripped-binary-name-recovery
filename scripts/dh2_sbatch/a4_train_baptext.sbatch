@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=cs785-eval --account=ACCOUNT --partition=gpu --qos=standard
+#SBATCH --job-name=eval --account=ACCOUNT --partition=gpu --qos=standard
 #SBATCH --gres=gpu:a100:1 --exclude=n0001,n0002,n0089,n0091,n0026 --cpus-per-task=8 --mem=120G --time=1-06:00:00
 #SBATCH --output=$WORKSPACE/dh2/slurm/a4_train_baptext_%j.out
 # Ghidra-vs-BAP representation control: identical CodeT5+ 220M recipe as A4 run 1, input = linearised BAP-IR text.
