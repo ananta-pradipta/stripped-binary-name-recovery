@@ -5433,3 +5433,6 @@ Table 2 verified against papers (XFL binary split; SymGen binary split + body/na
    SymGen val-by-checkpoint (949-fn val sample; ckpt 1000/1200/1400/final) jobs 1360773–76 pending.
    SymGen convergence (CodeLlama-34B re-downloaded to baselines/hf_cache_v2 — Spring-2026 course cache no longer readable; jobs 1360784–87; 949-fn val sample 100/pkg seed 42):
    val fn/pkg/EM: ckpt-1000 0.164/0.178/5.2%, ckpt-1200 0.165/0.177/5.9%, ckpt-1400 0.165/0.178/5.3%, final(1485) 0.160/0.171/5.2%; train loss 0.329@200 → 0.287@1000 → 0.281@1400. Plateau. Paper v4.16 (NJIT) Internal-validity sentence.
+   E4 near-duplicate audit (job 1360754; MinHash 128 perms, LSH 32x4, BAP instruction-type 5-grams; results/dualhead_v2/final_cg/E4_neardup.json, per-fn neardup_maxjac.tsv not committed (size)):
+   FT max-Jaccard to train median 0.25, ≥0.8 1.5%, ≥0.9 0.5% (median 20 shingles, mostly tiny fns); RST median 0.42, ≥0.8 16.5%, ≥0.9 6.8%.
+   Excluding Jaccard ≥0.8 (10,779 fns): HyDRA pkg 0.458 (FT 0.160, RST 0.807), SymGen 0.193, HyDRA−SymGen +0.264 [0.181,0.350]. Paper v4.17 §5.2.
