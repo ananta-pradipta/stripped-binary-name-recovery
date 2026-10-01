@@ -5437,3 +5437,34 @@ Table 2 verified against papers (XFL binary split; SymGen binary split + body/na
    FT max-Jaccard to train median 0.25, ≥0.8 1.5%, ≥0.9 0.5% (median 20 shingles, mostly tiny fns); RST median 0.42, ≥0.8 16.5%, ≥0.9 6.8%.
    Excluding Jaccard ≥0.8 (10,779 fns): HyDRA pkg 0.458 (FT 0.160, RST 0.807), SymGen 0.193, HyDRA−SymGen +0.264 [0.181,0.350]. Paper v4.17 §5.2.
    2026-10-01 01:50 UTC (T1.2): validation pkg F1 of the three context heads: random 0.3569, address (modctx_dm) 0.3594, caller/callee 0.3680 (same order as test 0.389/0.400/0.403). List of all development-time test evaluations: results/TEST_TIER_DEVELOPMENT_EVALUATIONS.md (66 heads). Paper §6.2/§8.2/§2.4 rewritten (v4.24).
+
+## 2026-09-30 — Cross-optimisation re-analysis (FSE revision #2)
+Source: frozen fnrecords_cg.tsv (single scorer canon+prf), no new job (local CPU recompute). Output: results/dualhead_v2/final_cg/by_optimisation.json
+39 test packages with builds at all four levels. Package-level F1:
+| Level | HyDRA | Retrieval | Generation | SymGen | n fns | routed-to-R |
+|---|---|---|---|---|---|---|
+| O0 | 0.484 | 0.419 | 0.397 | 0.206 | 77,664 | 0.129 |
+| O1 | 0.487 | 0.432 | 0.429 | 0.183 | 63,727 | 0.149 |
+| O2 | 0.483 | 0.420 | 0.429 | 0.183 | 58,074 | 0.136 |
+| O3 | 0.483 | 0.418 | 0.424 | 0.171 | 63,740 | 0.162 |
+FT-only (20 pkgs) HyDRA: 0.172 / 0.177 / 0.173 / 0.177. Paper v4.28: one sentence in RQ6 + answer.
+
+## 2026-09-30 — Systematic error taxonomy (FSE revision #3)
+Jobs: Wulver 1361465 (input_evidence.py: truth sub-tokens >=3 chars found in the CodeT5+-truncated (1280-token) caller/callee input) + local taxonomy.py over fnrecords_cg + head prediction dumps.
+Outputs: results/dualhead_v2/final_cg/{input_evidence_test.tsv, error_taxonomy.json, ERROR_TAXONOMY_SAMPLE.md}. Scorer consistency: 0 mismatches.
+268,136 test fns, 238,543 non-exact (function-level). First-match categories (share of errors):
+router (other head exact) 0.9% | near miss F1>=0.5 12.0% (1,972 pure reorder) | partial 0<F1<0.5 18.8% | generic pred 1.1% | no input evidence for truth 44.1% | evidence present but missed 23.1%
+By setting: RST/NCT router 9.5, near 26.5, partial 21.6, generic 1.0, no-evid 20.5, missed 20.8; FT router 0.2, near 10.7, partial 18.5, generic 1.1, no-evid 46.2, missed 23.3.
+Seen-name errors: router 31.4%. Sanity: full name literally in input 3.2% (matches E2 3.1%); input truncated 20.3%; 49.9% of all test fns have no truth sub-token in input.
+Caveat: substring matching of >=3-char sub-tokens over-counts evidence, so no-evidence share is a lower bound.
+
+## 2026-09-30 — Ghidra BSim practitioner baseline (FSE revision #1)
+Jobs: Wulver 1361456 (array, 8 shards: BSim medium_nosize signatures, Ghidra 11.2.1 headless, all functions of 956 train + 610 test stripped_v2 ELFs; 1566/1566 done, 2 first-attempt failures succeeded on retry) + 1361479 (exact top-1 search + scoring).
+Method: scripts/bsim/{DumpBsimVectors.java, bsim_worker.sh, bsimvec.py, bsim_query.py, scorer.py, bsim_analyze.py}. Offline similarity reproduces LSHCosineVector.compare (max abs err 5e-7 on Ghidra-computed pairs). Ghidra entry = protocol entry or entry-4 (ENDBR64).
+Coverage: train index 189,512/190,151 fns; test signatures 267,714/268,136 (99.8%; missing = empty prediction, F1 0). Same 268,136 keys / scorer as Table 4; HyDRA rows reproduce 0.470/0.418/0.403.
+Package-level F1 (fn-level): BSim 0.389 (0.124), EM 9.7% | HyDRA-R 0.418 (0.140), EM 10.4% | HyDRA-G 0.403 | HyDRA 0.470 (0.237)
+FT: BSim 0.052, R 0.072, G 0.163, HyDRA 0.162 | RST: BSim 0.785, R 0.826, G 0.684, HyDRA 0.831
+Seen 0.535 vs R 0.611; novel-known 0.106 vs 0.138; novel-OOV 0.040 vs 0.055.
+Paired bootstrap over packages: HyDRA−BSim +0.080 [0.062, 0.099]; HyDRA-R−BSim +0.029 [0.022, 0.036]; FT HyDRA−BSim +0.110 [0.089, 0.131]; RST +0.046 [0.023, 0.072].
+Paper v4.29: Table 4 row + RQ1 sentence/bootstrap + RQ1 answer; trimmed one RQ1 interpretive sentence to hold p.18.
+Outputs: results/dualhead_v2/final_cg/{bsim_fn_dump.tsv, bsim_baseline.json}
