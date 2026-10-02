@@ -5479,3 +5479,12 @@ Paired (same package/program/opt/symbol on both archs, 7,376 fns), ARM - x86 pac
 Seen names (262 x86 / 235 ARM fns): R F1 0.283 -> 0.199, R EM 23.3% -> 13.6%; G 0.383 -> 0.318; HyDRA 0.361 -> 0.288. Novel categories unchanged.
 Categories: seen 3%, novel-known 32%, novel-OOV 65%.
 Outputs: results/archx/{archx_report.json, archx_fnrecords.tsv, preds.tsv, gt.jsonl}; scripts/archx/*
+
+## 2026-10-01 — Held-out compiler (GCC-only training, Clang test) (FSE generalization plan, priority 2)
+Job: Wulver 1362144 (retrain adopted recipe on a4_ctx_callgraph_gcconly_dm: 151,803 train fns, all *clang* binaries removed; val unchanged (GCC-only); predict val/test; GCC-only retrieval index c_lmemb_knn_gcconly), analysis 1364116 (scripts/ctx_checks/heldout_compiler_analyze.py; router refit with paper recipe on the new model's val features). Full val F1 0.1928 (best ckpt step 14231).
+Package-level F1, full model (GCC+Clang training) -> GCC-only model:
+- Clang test (19,342 fns, 9 pkgs): HyDRA 0.454 -> 0.455; G 0.385 -> 0.388; R 0.419 -> 0.411; routed to R 28.0% -> 27.5%
+- GCC builds of same 9 pkgs (12,904 fns): HyDRA 0.449 -> 0.440; G 0.382 -> 0.377; R 0.371 -> 0.377
+- All GCC test (248,794 fns, 50 pkgs): HyDRA 0.467 -> 0.452; G 0.402 -> 0.361; R 0.412 -> 0.400 (training-size effect)
+Extra drop on Clang vs GCC builds of the same package (diff-in-diff, 10k package bootstrap, 9 pkgs): G -0.008 [-0.020, 0.002]; R +0.015 [0.001, 0.039]; HyDRA -0.010 [-0.023, 0.001].
+Single seed. In paper v4.36 RQ6 (one sentence + answer). Output results/archx/heldout_compiler.json
