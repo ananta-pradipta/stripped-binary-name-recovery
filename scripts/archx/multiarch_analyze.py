@@ -6,7 +6,7 @@ across all four ISAs (package, program, opt level, symbol name). Per-ISA paired 
 Output: archx2/multiarch_report.json"""
 import csv, json, collections, sys
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '/path/to/workspace/dh2'
 sys.path.insert(0, f'{WS}/bsim/scripts')
 from scorer import my_split, prf, demangle, canon
 from sklearn.neural_network import MLPClassifier

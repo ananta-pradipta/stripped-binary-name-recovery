@@ -7,7 +7,7 @@ unit. Tie threshold |delta_p| < 0.005 package-level F1, fixed before results wer
 Outputs: archxB/arm64_cohorts_report.json, archxB/arm64_package_scatter.pdf"""
 import csv, json, collections, sys
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '/path/to/workspace/dh2'
 sys.path.insert(0, f'{WS}/bsim/scripts')
 from scorer import my_split, prf, demangle, canon
 from sklearn.neural_network import MLPClassifier

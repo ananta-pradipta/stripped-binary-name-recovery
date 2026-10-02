@@ -5,7 +5,7 @@ functions), generation = a4_predict recipe (bf16 greedy, max-src 1280, max-tgt 2
 confidence), retrieval = mean-pooled encoder embedding, cosine top-2 against the LineageBench training index.
 No retraining. Output: archx/preds.tsv"""
 import json, os, sys, collections, torch
-WS = '/project/hz79/_shared/cs785/dh2'; X = os.environ.get('ARCHX_DIR', f'{WS}/archx')
+WS = '/path/to/workspace/dh2'; X = os.environ.get('ARCHX_DIR', f'{WS}/archx')
 sys.path.insert(0, f'{WS}/scripts/ctx_checks')
 from a4_build_ctxvar import fn_evidence, rank, REF_RE, GNAME_RE, CALL_FN_CAP, demangle_many, canon
 CKPT = f'{WS}/checkpoints/a4_codet5p220m_ctxcallgraph_dm_v1/best'
