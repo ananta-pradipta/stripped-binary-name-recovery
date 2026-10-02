@@ -5495,3 +5495,12 @@ Test sample: <=100 functions per package (seed 20261001), 4,763 functions, 50 pa
 Package F1: best-val ckpt 0.192, final adapter 0.190, HyDRA 0.471 (FT 0.137/0.136/0.157; RST 0.257/0.253/0.840).
 best - final +0.0025 [-0.0021, 0.0072]; HyDRA - best +0.279 [0.194, 0.368]; HyDRA - final +0.282 [0.197, 0.372].
 Paper: Threats/Internal sentence rewritten with these numbers. Output results/ctx_layout/symgen_ckpt_sample.json
+
+## 2026-10-02 — Zero-shot multi-ISA transfer: RISC-V64 and MIPS64 (cross-architecture instructions)
+Same ten held-out packages, same compiler (zig cc / clang 21.1, glibc 2.31), O0+O2 (jimtcl O2 only); riscv64-linux-gnu and mips64el-linux-gnuabi64; all packages built (no exclusions). 38 binaries, 16,014 functions decompiled (Ghidra 11.2.1, identical headless settings). Jobs 1364584 (decomp), 1364585 (frozen inference: adopted checkpoint, x86-64 training index), analysis archx2/multiarch_analyze.py (router refit reproduces published routing 100%).
+Matched across x86-64/ARM64/RISC-V64/MIPS64: 7,364 functions, 10 packages. Package-level F1 (G / R / HyDRA), to-R:
+- x86-64 0.137 / 0.049 / 0.134, 9.3%;  ARM64 0.138 / 0.046 / 0.135, 9.3%;  RISC-V64 0.120 / 0.035 / 0.119, 9.1%;  MIPS64 0.047 / 0.025 / 0.047, 9.4%
+Paired vs x86-64 (10k package bootstrap): ARM64 HyDRA +0.001 [-0.004,0.007]; RISC-V64 G -0.017 [-0.042,-0.003], R -0.014 [-0.027,-0.004], HyDRA -0.015 [-0.040,0.001]; MIPS64 G -0.090 [-0.132,-0.051], R -0.024 [-0.043,-0.010], HyDRA -0.086 [-0.127,-0.049].
+Retention (HyDRA): ARM64 1.01, RISC-V64 0.89, MIPS64 0.35. Seen-name retrieval EM (matched): x86 15.9%, ARM64 14.6%, RISC-V 9.6%, MIPS 5.9%. Caller/callee context available: 69 / 69 / 67 / 24%.
+Diagnosis (decompiled text, all functions): has string literal 23% / 23% / 26% / 0%; has named library call 32% / 33% / 15% / 10%. Ghidra MIPS64 output leaves GOT-relative strings unresolved (PTR___DT_MIPS_BASE_ADDRESS + off) and calls indirect through GOT (no call graph); RISC-V64 PLT stubs unnamed (FUN_...). Accuracy tracks the naming evidence the decompiler recovers.
+Decision: experiment-level outcome C (architecture-dependent); NOT added to the paper as a multi-ISA claim (user rule: include only if it strengthens). Paper wording narrowed so no claim extends beyond ARM64. Outputs results/archx2/.

@@ -2,11 +2,14 @@
 FUNC symbol in .symtab, one name per entry address, excluding names exported in .dynsym (linker-visible)."""
 import os, json, subprocess, collections
 from elftools.elf.elffile import ELFFile
-B = os.path.expanduser('~/arm_xbuild'); out = open(f'{B}/eval/gt.jsonl', 'w'); stats = collections.Counter()
+import sys
+ARCHES = sys.argv[1].split(','); EV = sys.argv[2]
+B = os.path.expanduser('~/arm_xbuild'); os.makedirs(f'{B}/{EV}/stripped', exist_ok=True); os.makedirs(f'{B}/{EV}/addrs', exist_ok=True); os.makedirs(f'{B}/{EV}/bases', exist_ok=True)
+out = open(f'{B}/{EV}/gt.jsonl', 'w'); stats = collections.Counter()
 for f in sorted(os.listdir(f'{B}/out')):
-    pkg, prog, arch, opt = f.split('_')[0], f.split('_')[1], f.split('_')[-2], f.split('_')[-1]
-    if arch == '64': arch = 'x86_64'  # name like ..._x86_64_O2
-    parts = f.rsplit('_', 2); arch = parts[1] if parts[1] in ('aarch64',) else 'x86_64'
+    pkg, prog, opt = f.split('_')[0], f.split('_')[1], f.split('_')[-1]
+    arch = next(a for a in ('x86_64', 'aarch64', 'riscv64', 'mips64el') if f.endswith('_' + a + '_' + opt))
+    if arch not in ARCHES: continue
     p = f'{B}/out/{f}'
     with open(p, 'rb') as fh:
         e = ELFFile(fh); dyn = set()
@@ -27,7 +30,7 @@ for f in sorted(os.listdir(f'{B}/out')):
         rows.append({'binary': bid, 'entry_addr': hex(a), 'name': n, 'package': pkg, 'arch': arch, 'opt': opt})
     for r in rows: out.write(json.dumps(r) + '\n')
     stats['functions'] += len(rows); stats['binaries'] += 1
-    open(f'{B}/eval/addrs/{bid}.addrs', 'w').write('\n'.join(r['entry_addr'] for r in rows) + '\n')
-    open(f'{B}/eval/bases/{bid}', 'w').write(hex(base))
-    subprocess.run(['llvm-strip-14', '--strip-all', '-o', f'{B}/eval/stripped/{bid}', p], check=True)
+    open(f'{B}/{EV}/addrs/{bid}.addrs', 'w').write('\n'.join(r['entry_addr'] for r in rows) + '\n')
+    open(f'{B}/{EV}/bases/{bid}', 'w').write(hex(base))
+    subprocess.run(['llvm-strip-14', '--strip-all', '-o', f'{B}/{EV}/stripped/{bid}', p], check=True)
 print(dict(stats))
