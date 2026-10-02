@@ -5,7 +5,7 @@ For each benchmark (LineageBench, Punstrip): fine-tuned CodeT5+ model (config sc
 Verification on CPU: re-embed the first N test inputs with the bundled model and compare to the stored test embeddings
 (cosine), and greedy-decode them and compare to the released prediction dump."""
 import json, os, re, shutil, hashlib, sys, torch, csv
-WS = '/project/hz79/_shared/cs785'; OUT = f'{WS}/dh2/release_ckpt'
+WS = '/path/to/workspace'; OUT = f'{WS}/dh2/release_ckpt'
 SETS = {'lineagebench': dict(model=f'{WS}/dh2/checkpoints/a4_codet5p220m_ctxcallgraph_dm_v1/best', index=f'{WS}/dh2/results/c_lmemb_knn_cg',
                              inputs=f'{WS}/dh2/results/a4_ctx_callgraph_dm'),
         'punstrip': dict(model=f'{WS}/dh2/checkpoints/a4_punstrip_ctxcallgraph_v1/best', index=f'{WS}/punstrip/results/knn_cg',

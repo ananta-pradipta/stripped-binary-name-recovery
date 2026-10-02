@@ -7,7 +7,7 @@ categories, context availability, retrieval-similarity profile, and the paired A
 Output: archx/archx_report.json"""
 import csv, json, re, subprocess, collections, sys
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'; X = f'{WS}/archx'
+WS = '/path/to/workspace/dh2'; X = f'{WS}/archx'
 sys.path.insert(0, f'{WS}/bsim/scripts')
 from scorer import my_split, prf, demangle, canon, _D
 from sklearn.neural_network import MLPClassifier

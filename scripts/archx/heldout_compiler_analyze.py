@@ -5,7 +5,7 @@ training set, on the GCC test binaries of the same nine packages. Same scorer, s
 GCC-only model's validation features). Output: results/ctx_layout/heldout_compiler.json"""
 import csv, json, collections, sys, torch
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'
+WS = '/path/to/workspace/dh2'
 sys.path.insert(0, f'{WS}/bsim/scripts')
 from scorer import my_split, prf, demangle, canon
 from sklearn.neural_network import MLPClassifier
