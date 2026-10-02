@@ -265,15 +265,14 @@ router keeps both.
 
 ### Zero-shot ARM64 transfer (RQ6, Table 11)
 
-42 C packages absent from LineageBench (all far transfer), built for x86-64 and ARM64 with the same compiler (zig cc / clang 21.1, glibc 2.31) at O0 and O2, scored with the unchanged x86-64-trained system (checkpoint, x86-64 retrieval index, router). Cohort A: 10 packages (`scripts/archx/build.sh`); Cohort B: 32 packages selected under rules written before any build or inference (`scripts/archx/cohortB/ELIGIBILITY_RULES.md`, sources in `source_urls.txt`, recipes in `build_one.sh`, build outcomes in `build_results.txt`; far-transfer check `results/archxB/settings_preinference.json`).
+42 held-out far-transfer C packages built for x86-64 and ARM64 with the same compiler (zig cc / clang 21.1, glibc 2.31) at O0 and O2, scored with the unchanged x86-64-trained system (checkpoint, x86-64 retrieval index, router). Candidate ledger and exclusion reasons: `scripts/archx/ARM64_CANDIDATES.md`; eligibility rules: `scripts/archx/cohortB/ELIGIBILITY_RULES.md`; build recipes: `scripts/archx/build.sh`, `scripts/archx/cohortB/build_one.sh`.
 
-| Set | Packages | Matched functions | HyDRA x86-64 / ARM64 (package F1) | Δ (ARM64 − x86-64), 95% CI |
-|---|---|---|---|---|
-| Cohort A | 10 | 7,376 | 0.134 / 0.135 | +0.001 [−0.004, +0.007] |
-| Cohort B | 32 | 14,596 | 0.142 / 0.141 | −0.001 [−0.005, +0.003] |
-| All 42 | 42 | 21,972 | 0.140 / 0.139 | −0.001 [−0.004, +0.002] |
+| Architecture | Packages | Matched functions | HyDRA-G | HyDRA-R | HyDRA |
+|---|---|---|---|---|---|
+| x86-64 | 42 | 21,972 | 0.137 | 0.060 | 0.140 |
+| ARM64 | 42 | 21,972 | 0.137 | 0.057 | 0.139 |
 
-Generation Δ −0.000 [−0.003, +0.003]; retrieval Δ −0.003 [−0.005, −0.001]; 39/42 packages within ±0.02 (per-package plot `results/archxB/arm64_package_scatter.pdf`). Pipeline: `scripts/archx/prep.py` (ground truth, stripping), Ghidra export, `archx_infer.py`, `arm64_cohorts_analyze.py`; predictions in `results/archx/` and `results/archxB/`.
+Paired ARM64 − x86-64 (package bootstrap): HyDRA −0.001 [−0.004, +0.002]; generation −0.000 [−0.003, +0.003]; retrieval −0.003 [−0.005, −0.001]; 39/42 packages within ±0.02 (`results/archxB/arm64_package_scatter.pdf`, `results/archxB/arm64_cohorts_report.json`). Pipeline: `scripts/archx/prep.py`, Ghidra export, `archx_infer.py`, `arm64_cohorts_analyze.py`; predictions in `results/archx/` and `results/archxB/`.
 
 ### Selective prediction (abstention score, routed system)
 
