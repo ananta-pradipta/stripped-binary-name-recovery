@@ -5488,3 +5488,10 @@ Package-level F1, full model (GCC+Clang training) -> GCC-only model:
 - All GCC test (248,794 fns, 50 pkgs): HyDRA 0.467 -> 0.452; G 0.402 -> 0.361; R 0.412 -> 0.400 (training-size effect)
 Extra drop on Clang vs GCC builds of the same package (diff-in-diff, 10k package bootstrap, 9 pkgs): G -0.008 [-0.020, 0.002]; R +0.015 [0.001, 0.039]; HyDRA -0.010 [-0.023, 0.001].
 Single seed. In paper v4.36 RQ6 (one sentence + answer). Output results/archx/heldout_compiler.json
+
+## 2026-10-02 — SymGen best-validation checkpoint on a stratified test sample (fairness check)
+Validation (949-fn sample, package F1, paper scorer): checkpoint-1000 0.1778 (best), 1200 0.1773, 1400 0.1776, final adapter 0.1705.
+Test sample: <=100 functions per package (seed 20261001), 4,763 functions, 50 packages. Jobs 1364229 (CodeLlama-34B + checkpoint-1000 LoRA, 6 shards; first attempt 1364223 failed on hf_cache permissions), scoring scripts/ctx_checks/symgen_ckpt_sample_score.py.
+Package F1: best-val ckpt 0.192, final adapter 0.190, HyDRA 0.471 (FT 0.137/0.136/0.157; RST 0.257/0.253/0.840).
+best - final +0.0025 [-0.0021, 0.0072]; HyDRA - best +0.279 [0.194, 0.368]; HyDRA - final +0.282 [0.197, 0.372].
+Paper: Threats/Internal sentence rewritten with these numbers. Output results/ctx_layout/symgen_ckpt_sample.json
