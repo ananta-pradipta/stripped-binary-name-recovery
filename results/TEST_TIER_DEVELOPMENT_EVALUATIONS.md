@@ -2,6 +2,8 @@
 
 Generated 2026-10-01 from the evaluation outputs of every generation head (`results/a4_<tag>/*eval*.json`, date = file modification time, UTC).
 The paper's model-selection rule uses only the validation tier; the list below documents every head whose predictions were also scored on the test tier before the submission freeze (2026-10-01).
+
+Decisions informed by test scores: two. (1) On 2026-08-26 the head trained with an additional GNU-heavy external corpus (`a4_codet5p220m_symgen_v2`) scored higher on validation but lower on test than the head without it (`a4_codet5p220m_v1`); the corpus was not used in later training. (2) On 2026-08-27 three variants of the BAP-graph retrieval encoder of an earlier design (C1) tied on validation and the soft-label λ=1.0 variant was picked on test; that retrieval head was replaced in September by nearest-neighbour retrieval over the CodeT5+ encoder and is not part of the final system. The final system's checkpoint, context source (`ctxcallgraph_dm_v1`, highest validation score among context variants), router and thresholds were selected on the validation tier; package assignments and filtering rules were not chosen by test score.
 Rows dated 2026-09-30 (`ccs_*`) are post-hoc analyses (target library-call study) that are not used for any model choice; `*_scratch_*` is the reported random-initialisation ablation.
 
 | date | head (results/a4_<tag>) | test fn F1 | test pkg F1 | val pkg F1 |
