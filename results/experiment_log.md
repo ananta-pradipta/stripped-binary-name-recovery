@@ -5468,3 +5468,23 @@ Seen 0.535 vs R 0.611; novel-known 0.106 vs 0.138; novel-OOV 0.040 vs 0.055.
 Paired bootstrap over packages: HyDRA−BSim +0.080 [0.062, 0.099]; HyDRA-R−BSim +0.029 [0.022, 0.036]; FT HyDRA−BSim +0.110 [0.089, 0.131]; RST +0.046 [0.023, 0.072].
 Paper v4.29: Table 4 row + RQ1 sentence/bootstrap + RQ1 answer; trimmed one RQ1 interpretive sentence to hold p.18.
 Outputs: results/dualhead_v2/final_cg/{bsim_fn_dump.tsv, bsim_baseline.json}
+
+## 2026-10-01 — Cross-architecture far transfer (ARM64) + matched x86-64 (FSE generalization plan, priority 1)
+Set: 10 C packages absent from all 119 LineageBench packages (mujs 1.3.5, duktape 2.7.0, jimtcl 0.83, bearssl 0.6 brssl, xz 5.4.6, bzip3 1.4.0, cmark 0.31.1, zopfli 1.0.3, darkhttpd 1.16, jo 1.9), each built for x86-64 and AArch64 with the same compiler (zig cc = clang 21.1.0, glibc 2.31 target), O0 and O2 (jimtcl ignores CFLAGS -> its -O2 default only). 38 binaries, 16,071 protocol functions (defined sized FUNC symbols, linker-visible removed, 878), 16,065 decompiled (Ghidra 11.2.1). All 10 packages FT under LineageBench rules (max family Jaccard 0.03, verbatim-name 0.1-20%).
+Jobs: Wulver 1362166 (Ghidra decomp), 1362167 (inference: adopted checkpoint, callgraph context recipe, LineageBench x86 training index, no retraining), analysis archx/archx_analyze.py (router refit with paper recipe reproduces published test routing 100%).
+Package-level F1 (fn-level), EM:
+- x86-64: G 0.141 (0.093), R 0.054 (0.037), HyDRA 0.137 (0.091), EM 1.0%; routed to R 11.5%; context 66%; s1>=0.97 3.9%
+- AArch64: G 0.137 (0.091), R 0.046 (0.033), HyDRA 0.133 (0.089), EM 1.0%; routed to R 11.4%; context 65%
+Paired (same package/program/opt/symbol on both archs, 7,376 fns), ARM - x86 package-level, 10k package bootstrap: G +0.001 [-0.005,0.006], R -0.003 [-0.007,0.001], HyDRA +0.001 [-0.004,0.007]; 88% of functions identical generation F1.
+Seen names (262 x86 / 235 ARM fns): R F1 0.283 -> 0.199, R EM 23.3% -> 13.6%; G 0.383 -> 0.318; HyDRA 0.361 -> 0.288. Novel categories unchanged.
+Categories: seen 3%, novel-known 32%, novel-OOV 65%.
+Outputs: results/archx/{archx_report.json, archx_fnrecords.tsv, preds.tsv, gt.jsonl}; scripts/archx/*
+
+## 2026-10-01 — Held-out compiler (GCC-only training, Clang test) (FSE generalization plan, priority 2)
+Job: Wulver 1362144 (retrain adopted recipe on a4_ctx_callgraph_gcconly_dm: 151,803 train fns, all *clang* binaries removed; val unchanged (GCC-only); predict val/test; GCC-only retrieval index c_lmemb_knn_gcconly), analysis 1364116 (scripts/ctx_checks/heldout_compiler_analyze.py; router refit with paper recipe on the new model's val features). Full val F1 0.1928 (best ckpt step 14231).
+Package-level F1, full model (GCC+Clang training) -> GCC-only model:
+- Clang test (19,342 fns, 9 pkgs): HyDRA 0.454 -> 0.455; G 0.385 -> 0.388; R 0.419 -> 0.411; routed to R 28.0% -> 27.5%
+- GCC builds of same 9 pkgs (12,904 fns): HyDRA 0.449 -> 0.440; G 0.382 -> 0.377; R 0.371 -> 0.377
+- All GCC test (248,794 fns, 50 pkgs): HyDRA 0.467 -> 0.452; G 0.402 -> 0.361; R 0.412 -> 0.400 (training-size effect)
+Extra drop on Clang vs GCC builds of the same package (diff-in-diff, 10k package bootstrap, 9 pkgs): G -0.008 [-0.020, 0.002]; R +0.015 [0.001, 0.039]; HyDRA -0.010 [-0.023, 0.001].
+Single seed. In paper v4.36 RQ6 (one sentence + answer). Output results/archx/heldout_compiler.json
