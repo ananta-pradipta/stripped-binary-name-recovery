@@ -4,7 +4,7 @@ test sample (<=100 functions per package, seed 20261001, 4,763 functions), with 
 Same scorer (canon + prf) and SymGen output cleaning as baseline_fn_dump.py. Output: results/ctx_layout/symgen_ckpt_sample.json"""
 import csv, json, re, glob, collections, sys
 import numpy as np
-WS = '/project/hz79/_shared/cs785/dh2'; D = f'{WS}/symgen_v2/ckpt1000_sample'
+WS = '/path/to/workspace/dh2'; D = f'{WS}/symgen_v2/ckpt1000_sample'
 sys.path.insert(0, f'{WS}/bsim/scripts')
 from scorer import prf, demangle, canon
 def sg_clean(p):

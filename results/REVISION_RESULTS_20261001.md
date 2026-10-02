@@ -156,6 +156,6 @@ Extra drop on Clang beyond the drop on GCC builds of the same package (differenc
 
 ## Where things are
 
-- Paper: NJIT `main` 6565b02 (`paper_fse.tex`), main text ends ≈ 17.5 pages.
+- Paper: [anonymised] `main` 6565b02 (`paper_fse.tex`), main text ends ≈ 17.5 pages.
 - Code/results: GitHub `main` (private); anonymous artifact `fse-anon` 95c23d3d (4open update pending).
 - Every number above is also in `results/experiment_log.md` with its job ID.
