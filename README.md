@@ -266,6 +266,18 @@ router keeps both.
 | Similarity threshold on s1 (validation-tuned) | 0.233 / 0.457 |
 | Per-binary switch (whole binary to one head) | 0.228 / 0.467 |
 
+### Zero-shot ARM64 transfer (RQ6, Table 11)
+
+42 C packages absent from LineageBench (all far transfer), built for x86-64 and ARM64 with the same compiler (zig cc / clang 21.1, glibc 2.31) at O0 and O2, scored with the unchanged x86-64-trained system (checkpoint, x86-64 retrieval index, router). Cohort A: 10 packages (`scripts/archx/build.sh`); Cohort B: 32 packages selected under rules written before any build or inference (`scripts/archx/cohortB/ELIGIBILITY_RULES.md`, sources in `source_urls.txt`, recipes in `build_one.sh`, build outcomes in `build_results.txt`; far-transfer check `results/archxB/settings_preinference.json`).
+
+| Set | Packages | Matched functions | HyDRA x86-64 / ARM64 (package F1) | Δ (ARM64 − x86-64), 95% CI |
+|---|---|---|---|---|
+| Cohort A | 10 | 7,376 | 0.134 / 0.135 | +0.001 [−0.004, +0.007] |
+| Cohort B | 32 | 14,596 | 0.142 / 0.141 | −0.001 [−0.005, +0.003] |
+| All 42 | 42 | 21,972 | 0.140 / 0.139 | −0.001 [−0.004, +0.002] |
+
+Generation Δ −0.000 [−0.003, +0.003]; retrieval Δ −0.003 [−0.005, −0.001]; 39/42 packages within ±0.02 (per-package plot `results/archxB/arm64_package_scatter.pdf`). Pipeline: `scripts/archx/prep.py` (ground truth, stripping), Ghidra export, `archx_infer.py`, `arm64_cohorts_analyze.py`; predictions in `results/archx/` and `results/archxB/`.
+
 ### Selective prediction (abstention score, routed system)
 
 | Coverage | 5% | 10% | 20% | 30% | 50% | 100% |

@@ -2,7 +2,7 @@
 # usage: build.sh ARCH OPT  -> binaries in out/<pkg>_<bin>_<arch>_<opt>
 ARCH=$1; OPT=$2; B=~/arm_xbuild; export PATH=$B/bin:$PATH
 CC="$B/bin/zcc-$ARCH"; CF="-$OPT -fno-sanitize=all -fno-omit-frame-pointer"
-HOST=$ARCH-linux-gnu; W=$B/work/${ARCH}_$OPT; rm -rf $W; mkdir -p $W $B/out; LOG=$B/logs/${ARCH}_$OPT; mkdir -p $LOG
+case $ARCH in mips64el) HOST=mips64el-linux-gnuabi64;; *) HOST=$ARCH-linux-gnu;; esac; W=$B/work/${ARCH}_$OPT; rm -rf $W; mkdir -p $W $B/out; LOG=$B/logs/${ARCH}_$OPT; mkdir -p $LOG
 put(){ cp "$2" "$B/out/$1_${ARCH}_${OPT}" && echo "OK $1_${ARCH}_${OPT}"; }
 cpsrc(){ cp -r $B/src/$1 $W/$2; cd $W/$2; }
 ( cpsrc mujs-1.3.5 mujs; $CC $CF -o mujs main.c one.c -lm >$LOG/mujs 2>&1 && put mujs_mujs mujs ) 

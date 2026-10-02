@@ -1,0 +1,200 @@
+{
+ "abduco": {
+  "max_family_jaccard": 0.031,
+  "nearest": "time",
+  "verbatim_pct": 14.5,
+  "setting": "FT"
+ },
+ "argon2": {
+  "max_family_jaccard": 0.021,
+  "nearest": "time",
+  "verbatim_pct": 45.6,
+  "setting": "FT"
+ },
+ "brotli": {
+  "max_family_jaccard": 0.004,
+  "nearest": "dos2unix",
+  "verbatim_pct": 0.6,
+  "setting": "FT"
+ },
+ "cares": {
+  "max_family_jaccard": 0.003,
+  "nearest": "acct",
+  "verbatim_pct": 1.5,
+  "setting": "FT"
+ },
+ "chibicc": {
+  "max_family_jaccard": 0.006,
+  "nearest": "bc",
+  "verbatim_pct": 8.6,
+  "setting": "FT"
+ },
+ "clzip": {
+  "max_family_jaccard": 0.053,
+  "nearest": "ed",
+  "verbatim_pct": 11.2,
+  "setting": "FT"
+ },
+ "diffstat": {
+  "max_family_jaccard": 0.033,
+  "nearest": "time",
+  "verbatim_pct": 18.0,
+  "setting": "FT"
+ },
+ "dnsmasq": {
+  "max_family_jaccard": 0.004,
+  "nearest": "ed",
+  "verbatim_pct": 4.8,
+  "setting": "FT"
+ },
+ "figlet": {
+  "max_family_jaccard": 0.026,
+  "nearest": "gzip",
+  "verbatim_pct": 15.2,
+  "setting": "FT"
+ },
+ "giflib": {
+  "max_family_jaccard": 0.012,
+  "nearest": "acct",
+  "verbatim_pct": 2.0,
+  "setting": "FT"
+ },
+ "hoedown": {
+  "max_family_jaccard": 0.011,
+  "nearest": "acct",
+  "verbatim_pct": 5.0,
+  "setting": "FT"
+ },
+ "iperf3": {
+  "max_family_jaccard": 0.005,
+  "nearest": "time",
+  "verbatim_pct": 3.6,
+  "setting": "FT"
+ },
+ "jsonc": {
+  "max_family_jaccard": 0.013,
+  "nearest": "time",
+  "verbatim_pct": 3.3,
+  "setting": "FT"
+ },
+ "kilo": {
+  "max_family_jaccard": 0.019,
+  "nearest": "time",
+  "verbatim_pct": 6.3,
+  "setting": "FT"
+ },
+ "lame": {
+  "max_family_jaccard": 0.004,
+  "nearest": "bc",
+  "verbatim_pct": 1.7,
+  "setting": "FT"
+ },
+ "md4c": {
+  "max_family_jaccard": 0.016,
+  "nearest": "enscript",
+  "verbatim_pct": 3.8,
+  "setting": "FT"
+ },
+ "monocypher": {
+  "max_family_jaccard": 0.007,
+  "nearest": "acct",
+  "verbatim_pct": 11.6,
+  "setting": "FT"
+ },
+ "msmtp": {
+  "max_family_jaccard": 0.028,
+  "nearest": "acct",
+  "verbatim_pct": 22.4,
+  "setting": "FT"
+ },
+ "mtools": {
+  "max_family_jaccard": 0.007,
+  "nearest": "indent",
+  "verbatim_pct": 10.5,
+  "setting": "FT"
+ },
+ "mxml": {
+  "max_family_jaccard": 0.01,
+  "nearest": "acct",
+  "verbatim_pct": 1.4,
+  "setting": "FT"
+ },
+ "nasm": {
+  "max_family_jaccard": 0.004,
+  "nearest": "diffutils",
+  "verbatim_pct": 4.1,
+  "setting": "FT"
+ },
+ "ngircd": {
+  "max_family_jaccard": 0.003,
+  "nearest": "acct",
+  "verbatim_pct": 1.1,
+  "setting": "FT"
+ },
+ "oniguruma": {
+  "max_family_jaccard": 0.273,
+  "nearest": "jq",
+  "verbatim_pct": 76.9,
+  "setting": "RST"
+ },
+ "opus": {
+  "max_family_jaccard": 0.004,
+  "nearest": "which",
+  "verbatim_pct": 0.7,
+  "setting": "FT"
+ },
+ "rhash": {
+  "max_family_jaccard": 0.005,
+  "nearest": "ed",
+  "verbatim_pct": 2.9,
+  "setting": "FT"
+ },
+ "samurai": {
+  "max_family_jaccard": 0.022,
+  "nearest": "acct",
+  "verbatim_pct": 13.4,
+  "setting": "FT"
+ },
+ "tinycdb": {
+  "max_family_jaccard": 0.016,
+  "nearest": "time",
+  "verbatim_pct": 16.9,
+  "setting": "FT"
+ },
+ "tinyproxy": {
+  "max_family_jaccard": 0.01,
+  "nearest": "plotutils",
+  "verbatim_pct": 10.6,
+  "setting": "FT"
+ },
+ "tinyscheme": {
+  "max_family_jaccard": 0.007,
+  "nearest": "acct",
+  "verbatim_pct": 8.5,
+  "setting": "FT"
+ },
+ "tomlc99": {
+  "max_family_jaccard": 0.011,
+  "nearest": "acct",
+  "verbatim_pct": 9.1,
+  "setting": "FT"
+ },
+ "traceroute": {
+  "max_family_jaccard": 0.009,
+  "nearest": "acct",
+  "verbatim_pct": 5.8,
+  "setting": "FT"
+ },
+ "unzip": {
+  "max_family_jaccard": 0.05,
+  "nearest": "gzip",
+  "verbatim_pct": 21.0,
+  "setting": "FT"
+ },
+ "xxhash": {
+  "max_family_jaccard": 0.031,
+  "nearest": "lz4",
+  "verbatim_pct": 6.1,
+  "setting": "FT"
+ }
+}
