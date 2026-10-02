@@ -25,6 +25,21 @@ Because published evaluations of this task leak (on a 300K-function corpus split
 
 ---
 
+## Checkpoints
+
+The trained models are hosted separately because of their size (anonymous view-only link): **https://osf.io/xdvz7/overview?view_only=756b449fad8e4ed4a82847c02342c7fa**
+
+| File | Contents |
+|---|---|
+| `hydra_lineagebench.zip` (1.2 GB) | CodeT5+ 220M fine-tuned on the LineageBench training tier with caller/callee context; retrieval index (190,133 training embeddings) and its row-to-name table |
+| `hydra_punstrip.zip` (1.5 GB) | The second model, trained only on Punstrip's training split, and its 378,060-row index |
+| `README.md` | Loading instructions (generation head, retrieval head) |
+| `SHA256SUMS_zips.txt` | Checksums; each zip also contains per-file SHA256SUMS |
+
+Re-embedding test functions with these models reproduces the stored test embeddings (cosine 1.000), and greedy decoding reproduces the released generation-head predictions. The router and quality estimator are refit from the released validation records by `scripts/ctx_checks/final_system_tables.py` in seconds, so they ship as code.
+
+---
+
 ## Architecture
 
 ```
@@ -328,8 +343,7 @@ peak GPU memory 11.9 GiB at batch size 32 (`scripts/ctx_checks/e5_runtime.py`).
   test 268,178 functions (27 FT packages, 223K functions; 23 RST, 45K), validation 10,617.
 - **Punstrip:** the public Debian corpus of XFL / BLens; 10,047 binaries rebuilt from snapshot.debian.org by exact
   symbol-table match; 395K train / 18K val / 23.9K test functions; a second HyDRA trained only on its training split.
-- **Not tracked here (size):** decompilations, embeddings, the 190K-function retrieval index, checkpoints. They are
-  distributed with the replication package referenced in the paper.
+- **Not tracked here (size):** decompilations and intermediate embeddings. Checkpoints and retrieval indices: see **Checkpoints** above (https://osf.io/xdvz7/overview?view_only=756b449fad8e4ed4a82847c02342c7fa).
 
 ---
 
