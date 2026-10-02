@@ -5523,3 +5523,11 @@ Windows PE: same clang 21 (zig, x86_64-windows-gnu, MinGW), O2; labels from DWAR
   Package F1 Linux 0.142/0.070/0.143 -> Windows 0.122/0.057/0.123; Δ HyDRA -0.020 [-0.034,-0.009] (retention 0.859; 14/20 within ±0.02; Win better 1 / Linux better 13 / ties 6); G -0.021 [-0.035,-0.009]; R -0.013 [-0.021,-0.006].
   Evidence (matched): string 30.4% -> 29.0%, named library call 35.1% -> 20.9% (MinGW links CRT/math statically, calls become internal); context 74% -> 75%; same generation F1 79%, same routing 89%.
 Outputs results/archxOs/, results/archxW/ (shift_report.json, preds, gt); scripts scripts/archx/{shift_analyze.py, build_one_win.sh, prep_pe.py, osz_run_builds.sh}. Paper: NOT changed pending user decision.
+
+## 2026-10-02 — Follow-up revision (W1/W3/W4/W7)
+- Table 2 re-audited against primary texts: XFL test bodies → not reported (no dedup stated), identifier novelty → partly (Table V unseen-name subset); SymLM / Epitome test bodies → not reported (Epitome: same-source binaries kept in one set). Related-work and intro novelty claims narrowed (XFL unseen-name subset acknowledged).
+- Unified-design "scored below" sentence removed (results came from an earlier corpus/system).
+- W1: FT/RST margins added to abstract, intro, RQ1 answer, Table 4 caption.
+- W3: SymGen deviation disclosed (no summary-based domain adaptation, 1 epoch vs released default 16); authors' full-recipe adapter 0.137 FT / 0.234 RST vs our retrain 0.138 / 0.258 on stratified samples. BLens DEXTER omission NOT stated in paper (user decision); BLens paper reports C+P 0.425 vs C+P+D 0.445.
+- W7: audit found two test-informed decisions (A4 run 2 GNU-heavy SymGen corpus left out, 2026-08-26; C1 λ1.0 retrieval variant picked on test, 2026-08-27, since replaced). Paper (per user) states only that the final checkpoint/context/router/thresholds were val-selected and package assignments/filtering rules were not chosen by test score; development-time test scoring not mentioned. Record in results/TEST_TIER_DEVELOPMENT_EVALUATIONS.md (main).
+- Paper NJIT 7059555; main text ends ~17.4 pp.
