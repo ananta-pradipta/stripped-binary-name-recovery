@@ -136,7 +136,7 @@ stripped-binary-name-recovery/
 │   └── experiment_log.md            # Every number in the paper with the job that produced it
 │
 ├── configs/                         # dualhead_v2_*.yaml (current), optimized*.yaml / ablation_model*.yaml (legacy)
-├── docs/                            # DATASET_V2_CARD.md, DUALHEAD_HYDRA_PLAN.md, protocol design notes, contributor guides
+├── docs/DATASET_V2_CARD.md         # LineageBench split card: tier sizes, package families, transfer-setting assignment
 ├── data/split_v2.json               # LineageBench split manifest
 ├── data/                            # Corpus, decompilations, embeddings: not tracked (see Dataset)
 └── checkpoints/                     # Model weights: not tracked (see Dataset)
