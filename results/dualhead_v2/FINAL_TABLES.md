@@ -112,7 +112,7 @@ Finding: val_xproj (GNU-heavy FT packages) cannot arbitrate GNU-heavy data addit
 | nginx118 | NCT | 3,438 | 0.763 | 0.715 | 0.853 | 0.891 |
 Full table: results/router3_c1l10_a4v1.json → per_package_2head.
 
-Sources: results/dualhead_v2/RESULTS_LEDGER.md (job ids per row), results/*.json.
+Sources: results/*.json.
 
 ## T7. Compiler breakdown on the test tier (C1 λ1.0 ∪ A4 run 1; job 1204677, results/compiler_breakdown_c1l10_a4v1.json)
 Dataset v2 is mixed-compiler: train 539 of 997 binaries are Clang builds; test has 558 GCC + 52 Clang binaries (Clang in 9 packages: angie, dash, expat, gettext, libsodium, nginx118, psmisc, recutils, tengine). This is in-distribution compiler robustness (both compilers in train), NOT zero-shot compiler transfer.

@@ -132,8 +132,7 @@ stripped-binary-name-recovery/
 │   │                                #   predictions/ (LineageBench + Punstrip prediction dumps of both heads, the routed system and the random-init ablation)
 │   ├── dualhead_v2/audit_20260928/  # Independent re-scoring audit of every paper number
 │   ├── dualhead_v2/                 # Earlier address-window system: per_pkg_single_backbone.json, score_symgen_full*.json, FINAL_TABLES.md
-│   ├── punstrip/                    # Punstrip: score_report_extra_final.json (both scorers), punstrip_strata_v2.json
-│   └── experiment_log.md            # Every number in the paper with the job that produced it
+│   └── punstrip/                    # Punstrip: score_report_extra_final.json (both scorers), punstrip_strata_v2.json
 │
 ├── configs/                         # dualhead_v2_*.yaml (current), optimized*.yaml / ablation_model*.yaml (legacy)
 ├── docs/DATASET_V2_CARD.md         # LineageBench split card: tier sizes, package families, transfer-setting assignment
@@ -189,7 +188,7 @@ python3 scripts/ctx_checks/final_system_tables.py   # every LineageBench number 
 see baselines/symgen/ and scripts/a4_build_symgen_ft.py
 
 # BLens: authors' code, CLAP + PalmTree embeddings extracted by us, 80 + 80 epochs, selection on our validation tier
-see scripts/blens_v2/ and results/dualhead_v2/PAPER_NOTES.md
+see scripts/blens_v2/
 
 # Ghidra BSim: signatures for every training and test function (Ghidra 11.2.1, medium_nosize), exact top-1 search, same scorer
 see scripts/bsim/ (DumpBsimVectors.java, bsim_worker.sh, bsim_query.py, bsim_analyze.py)
@@ -235,8 +234,7 @@ only the set of source functions changes), LineageBench test F1 (fn / pkg): none
 of the same binary 0.193 / 0.389; ±10 address neighbours 0.213 / 0.400; callers + callees (adopted) 0.214 / 0.403;
 address ∪ callers/callees 0.217 / 0.405. Address vs callers/callees is a tie (package-level −0.003, 95% CI [−0.011, +0.005]);
 the two heads agree on 12% of names, an oracle choice reaches 0.261, and picking the more confident head gives 0.222.
-64% of the ±10 window lies in the target's source file (8% random; 59% on Debian builds). Full tables, locality, layout
-deltas and raw outputs: `results/dualhead_v2/context_study/`; builders in `scripts/ctx_checks/`.
+64% of the ±10 window lies in the target's source file (8% random; 59% on Debian builds). Raw outputs: `results/dualhead_v2/context_study/`; builders in `scripts/ctx_checks/`.
 
 ### By name category (F1 / EM)
 

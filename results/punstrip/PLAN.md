@@ -1,6 +1,6 @@
 # Punstrip / XFL / BLens benchmark evaluation — protocol (v1, 2026-09-03)
 
-Goal: score our single-backbone system on the **BLens cross-project test split** of the Punstrip Debian corpus, head-to-head with the numbers BLens (USENIX Sec'25) published for BLens, XFL, SymLM, AsmDepictor, HexT5 — on the *same functions*, with *their* scorer and with ours. Everything below is gated; a stage does not start until the previous stage's sanity gate passes and is logged in `results/experiment_log.md`.
+Goal: score our single-backbone system on the **BLens cross-project test split** of the Punstrip Debian corpus, head-to-head with the numbers BLens (USENIX Sec'25) published for BLens, XFL, SymLM, AsmDepictor, HexT5 — on the *same functions*, with *their* scorer and with ours. Everything below is gated; a stage does not start until the previous stage's sanity gate passes and is logged.
 
 ## 0. Ground truth and splits (fixed, external)
 - Corpus manifest: BLens Zenodo artifact (10.5281/zenodo.15119877) `data/xflBlensXProjectData` = [train, val, test] records `(bin_path, addr, raw_name, canonical_name, addr, bin_id, fn_id)`; XFL repo `xfl/evaluation/dataset.txt` (10,047 bins) agrees.
@@ -44,4 +44,4 @@ Goal: score our single-backbone system on the **BLens cross-project test split**
 - **Gate 4:** reproduction of BLens's own number within ±0.005 on their full key set; matched-subset numbers for all baselines reported next to the published ones.
 
 ## 6. Order of work
-1. Rebuild val+test binaries (347 pkgs, 818 bins) → Gate 1 → decompile → Gate 2. 2. Rebuild train (3,112 pkgs, 9,042 bins) in parallel shards → decompile. 3. Train → Gate 3. 4. Score → Gate 4 → tables. Every stage: job ids, counts and gate results appended to `results/experiment_log.md`.
+1. Rebuild val+test binaries (347 pkgs, 818 bins) → Gate 1 → decompile → Gate 2. 2. Rebuild train (3,112 pkgs, 9,042 bins) in parallel shards → decompile. 3. Train → Gate 3. 4. Score → Gate 4 → tables.

@@ -5,7 +5,7 @@ WHY THIS EXISTS
 ---------------
 Every expensive mistake in this project has the same shape: the job runs, exits
 0, prints plausible numbers — and measures the wrong thing. Crashes are cheap;
-these are not. Recorded instances (see results/experiment_log.md):
+these are not. Recorded instances:
 
   2026-08-04  pretrain ran 2-4x slow          num_workers hardcoded 0, no error
   2026-08-04  clang match index 1,390/141,932 wrong join key, "succeeded" at 1%
