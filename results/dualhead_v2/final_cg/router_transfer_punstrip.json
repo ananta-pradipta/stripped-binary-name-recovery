@@ -1,0 +1,49 @@
+{
+ "transferred_router": {
+  "micro": 0.4064,
+  "macro_pkg": 0.6009,
+  "route_R": 0.3761,
+  "n": 23872
+ },
+ "punstrip_fitted_router": {
+  "micro": 0.4236,
+  "macro_pkg": 0.6437,
+  "route_R": 0.1717,
+  "n": 23872
+ },
+ "agreement": 0.7592,
+ "G_only": {
+  "micro": 0.386,
+  "macro_pkg": 0.6205,
+  "route_R": 0.0,
+  "n": 23872
+ },
+ "R_only": {
+  "micro": 0.2967,
+  "macro_pkg": 0.53,
+  "route_R": 1.0,
+  "n": 23872
+ },
+ "oracle": {
+  "micro": 0.4533,
+  "macro_pkg": 0.6663,
+  "route_R": 0.7091,
+  "n": 23872
+ },
+ "selective_transferred": {
+  "F1@5": 0.9317,
+  "F1@10": 0.9443,
+  "F1@20": 0.9093,
+  "F1@30": 0.8682,
+  "F1@50": 0.6618,
+  "ECE": 0.0775
+ },
+ "selective_punstrip_fitted": {
+  "F1@5": 0.9931,
+  "F1@10": 0.996,
+  "F1@20": 0.9762,
+  "F1@30": 0.9074,
+  "F1@50": 0.6898,
+  "ECE": 0.0284
+ }
+}

@@ -1,0 +1,41 @@
+FAIL abduco win64 O2 (abduco missing)
+FAIL bearssl win64 O2 (build/brssl missing)
+FAIL chibicc win64 O2 (chibicc missing)
+FAIL clzip win64 O2 (clzip missing)
+FAIL darkhttpd win64 O2 (darkhttpd.exe missing)
+FAIL dnsmasq win64 O2 (src/dnsmasq missing)
+FAIL figlet win64 O2 (figlet missing)
+FAIL iperf3 win64 O2 (src/iperf3 missing)
+FAIL jo win64 O2 (jo missing)
+FAIL kilo win64 O2 (kilo missing)
+FAIL mtools win64 O2 (mtools missing)
+FAIL nasm win64 O2 (nasm missing)
+FAIL ngircd win64 O2 (src/ngircd/ngircd missing)
+FAIL opus win64 O2 (opus_demo missing)
+FAIL samurai win64 O2 (samu missing)
+FAIL tinycdb win64 O2 (cdb missing)
+FAIL tinyproxy win64 O2 (src/tinyproxy missing)
+FAIL tinyscheme win64 O2 (scheme missing)
+FAIL traceroute win64 O2 (traceroute/traceroute missing)
+FAIL unzip win64 O2 (unzip missing)
+FAIL xz win64 O2 (src/xz/xz missing)
+OK argon2_argon2_win64_O2
+OK brotli_brotli_win64_O2
+OK bzip3_bzip3_win64_O2
+OK cares_adig_win64_O2
+OK cmark_cmark_win64_O2
+OK diffstat_diffstat_win64_O2
+OK duktape_duk_win64_O2
+OK giflib_giftool_win64_O2
+OK hoedown_hoedown_win64_O2
+OK jsonc_json_parse_win64_O2
+OK lame_lame_win64_O2
+OK md4c_md2html_win64_O2
+OK monocypher_test_win64_O2
+OK msmtp_msmtp_win64_O2
+OK mujs_mujs_win64_O2
+OK mxml_testmxml_win64_O2
+OK rhash_rhash_win64_O2
+OK tomlc99_toml_json_win64_O2
+OK xxhash_xxhsum_win64_O2
+OK zopfli_zopfli_win64_O2

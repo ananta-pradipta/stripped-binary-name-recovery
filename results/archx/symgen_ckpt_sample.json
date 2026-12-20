@@ -1,0 +1,39 @@
+{
+ "functions": 4763,
+ "packages": 50,
+ "pkg_F1": {
+  "best": 0.1922,
+  "final": 0.1897,
+  "hydra": 0.4714
+ },
+ "FT_pkg_F1": {
+  "best": 0.1374,
+  "final": 0.1358,
+  "hydra": 0.1574
+ },
+ "RST_pkg_F1": {
+  "best": 0.2566,
+  "final": 0.253,
+  "hydra": 0.8399
+ },
+ "fn_F1": {
+  "best": 0.1918,
+  "final": 0.1893,
+  "hydra": 0.4804
+ },
+ "best_minus_final": [
+  0.0025,
+  -0.0021,
+  0.0072
+ ],
+ "hydra_minus_best": [
+  0.2792,
+  0.1939,
+  0.3683
+ ],
+ "hydra_minus_final": [
+  0.2817,
+  0.197,
+  0.3721
+ ]
+}

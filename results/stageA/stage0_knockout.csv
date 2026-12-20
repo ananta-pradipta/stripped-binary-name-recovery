@@ -1,0 +1,6 @@
+variant,description,f1_fn,f1_pkg,em_fn,em_pkg,ft_f1_fn,ft_f1_pkg,ft_em_fn,rst_f1_fn,rst_f1_pkg,rst_em_fn,seen_f1,novel_f1,seen_em,novel_em
+callgraph,full caller/callee digest (reference),0.2157,0.3661,0.0975,0.2571,0.1613,0.2111,0.0393,0.6934,0.7277,0.6083,0.6423,0.1204,0.5139,0.0045
+strings,digest with neighbour library calls removed,0.2130,0.3666,0.0950,0.2589,0.1586,0.2096,0.0367,0.6916,0.7331,0.6074,0.6309,0.1197,0.5021,0.0041
+calls,digest with neighbour strings removed,0.2009,0.3444,0.0940,0.2417,0.1509,0.2041,0.0414,0.6405,0.6718,0.5558,0.6144,0.1086,0.4954,0.0044
+empty,no digest,0.1905,0.3420,0.0870,0.2328,0.1421,0.2093,0.0370,0.6149,0.6517,0.5263,0.5779,0.1039,0.4592,0.0039
+bodymask,full digest; library calls in target body masked,0.1889,0.3101,0.0804,0.2096,0.1459,0.1825,0.0357,0.5661,0.6079,0.4737,0.5467,0.1090,0.4262,0.0032
